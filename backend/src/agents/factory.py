@@ -1,7 +1,7 @@
 from langchain_core.tools import BaseTool
 
 from agents.tools.tools import get_agent_state, web_search
-from domain.yavinist import Yavinist
+from src.domain.yavinist.yavinist import Yavinist
 from src.agents.dtos.factory_dto import FactoryDTO
 
 # Built-in cache (implement)
