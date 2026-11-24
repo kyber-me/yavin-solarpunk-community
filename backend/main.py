@@ -29,7 +29,8 @@ from src.services.update_conversation_title_service import UpdateConversationTit
 from src.persistence.cache.container import cache_container
 from src.constants import IDEALIZADOR_ACCESS_KEY_ENV
 from src.types.dtos.idealizador_access import IdealizadorAccessRequest
-from src.adapters import QdrantVectorStoreContainer, NvidiaEmbeddingsAdapter
+from src.adapters.vector_store import QdrantVectorStoreContainer
+from src.adapters.drivens.embeddings import NvidiaEmbeddings as NvidiaEmbeddingsAdapter, OpenAiEmbeddings
 
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")

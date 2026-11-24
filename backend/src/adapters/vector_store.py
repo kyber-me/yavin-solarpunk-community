@@ -1,16 +1,15 @@
 from pathlib import Path
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from qdrant_client.models import Distance, VectorParams
 from langchain_qdrant import QdrantVectorStore
-from qdrant_client import QdrantClient
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
+from qdrant_client.models import Distance, VectorParams
+from qdrant_client import QdrantClient
 
 from src.ports import EmbeddingsModelIntegrationPort
-# from src.adapters import OpenAiEmbeddingsAdapter
-
 from src.constants import BASE_KNOWLEDGE_PATH
+
 
 BASE_DOCUMENTS = [
     Document(
