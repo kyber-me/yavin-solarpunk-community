@@ -8,6 +8,7 @@ from langchain_core.tools import BaseTool
 from langchain_tavily import TavilySearch
 
 
+
 def web_search(
         topic: Literal['general', 'news', 'finance'] = "general",
         domains: list[str] | None = None) -> BaseTool:
@@ -15,17 +16,21 @@ def web_search(
     t = TavilySearch(
         max_results=5,
         topic=topic,
+        include_domains=domains,
         # include_answer=False,
         # include_raw_content=False,
         # include_images=False,
         # include_image_descriptions=False,
         # search_depth="basic",
         # time_range="day",
-        include_domains=domains,
         # exclude_domains=None
     )
 
-    return t.as_tool()
+    # t.as_tool(name="web_search").invoke()
+    # return t
+
+    # Return a command from here? Use the url extractor by Tavily
+    return t.as_tool(name="web_search")
 
 
 @tool

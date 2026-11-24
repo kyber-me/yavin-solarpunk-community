@@ -1,4 +1,4 @@
-from typing import Any, TypedDict, Literal
+from typing import TypedDict, Literal
 
 from langchain.agents import AgentState, create_agent
 from langchain_core.retrievers import BaseRetriever
@@ -9,16 +9,16 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.store.base import BaseStore
 from langgraph.types import StateSnapshot, Checkpointer
 
-from adapters import NvidiaProviderAdapter, Nemotron3_5SuperVL120bA12b
-from agents.tools.tools import get_agent_state, web_search, create_base_knowledge_tool
-from domain.yavinist.role_dto import roleDTO
+from src.agents.middlewares.handle_web_search import HandleWebSearch
+from src.adapters.drivens.ai_providers import NvidiaProviderAdapter, OllamaProviderAdapter
+from src.adapters.drivens.language_models import Nemotron3_5SuperVL120bA12b
+# from src.adapters.drivens.embeddings import NvidiaEmbeddings, OpenAiEmbeddings
+
+from src.agents.tools.tools import get_agent_state, web_search, create_base_knowledge_tool
+from src.domain.yavinist.role_dto import roleDTO
 from src.ports import AiProviderPort
 from src.types.adapters.content_type_return import ContentTypeReturn
 
-# class MessageType(StrEnum):
-#     HUMAN = "human"
-#     AI = "ai"
-#     SYSTEM = "system"
 
 
 # Explore concept
@@ -60,10 +60,10 @@ class LangchainAgentContainer:
     agent: CompiledStateGraph
 
     def __init__(self,
-            name: str,
-            roles: list[roleDTO],
-            options: LangchainAgentContainerOptions
-        ):
+        name: str,
+        roles: list[roleDTO],
+        options: LangchainAgentContainerOptions
+    ):
 
         # OllamaProviderAdapter(
         #     model_adapter=Qwen3_5_4bAiModel(),
@@ -80,7 +80,8 @@ class LangchainAgentContainer:
             model=self._provider.get_container(),
             checkpointer=options["checkpointer"],
             store=options["store"],
-            tools=load_tools(roles) + [create_base_knowledge_tool(retriever=options["retriever"])]
+            tools=load_tools(roles) + [create_base_knowledge_tool(retriever=options["retriever"])],
+            middleware=[HandleWebSearch()]
         )
 
     def invoke(self, message: str, thread_id: str, retrieved_knowledge: list[ContentTypeReturn]) -> dict[str, str]:
@@ -109,22 +110,6 @@ class LangchainAgentContainer:
 
         return {"content": result["messages"][-1].content}
 
-    def should_load(self, thread_id: str) -> bool:
-        config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
-        load = bool(self.agent.get_state(config).values.get("messages"))
-
-        print("Load", load)
-
-        return load
-
-    def get_mapped_state_messages(self, thread_id: str) -> list[ContentTypeReturn] | list[Any]:
-        config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
-
-        state_values = self.agent.get_state(config).values
-        base_messages: list[HumanMessage | AIMessage | SystemMessage] | None = state_values.get("messages")
-        # if base_messages:
-        return [{"content": str(c), "type": self._get_mapped_type_message(c)} for c in
-                base_messages] if base_messages else []
 
     def get_state(self, thread_id: str, checkpoint_id: str = "", get_full_history: bool = False) -> list[StateSnapshot]:
         config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
@@ -135,16 +120,7 @@ class LangchainAgentContainer:
 
         return [self.agent.get_state(config)]
 
-    @staticmethod
-    def _get_mapped_type_message(base_message: HumanMessage | AIMessage | SystemMessage) -> str | None:
-        if isinstance(base_message, HumanMessage):
-            return "human"
-        elif isinstance(base_message, AIMessage):
-            return "ai"
-        elif isinstance(base_message, SystemMessage):
-            return "system"
-        else:
-            return None
+
 
 
 def get_base_message(m_type: Literal["system", "human", "ai"],
