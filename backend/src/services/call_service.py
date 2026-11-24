@@ -1,5 +1,5 @@
 from fastapi import Request
-from agents.dtos.factory_dto import FactoryDTO
+from src.agents.dtos.factory_dto import FactoryDTO
 from src.types.app_error import AppError
 from src.persistence.db.relational.conversation_record import ConversationRecord
 from src.persistence.db.relational.conversation_repository import PostgresConversationRepository
@@ -184,7 +184,6 @@ class ConversationValidatorChain:
 
         return self
 
-
     def is_conversation_active(self, conversation_container: ConversationRecord | None) -> "ConversationValidatorChain":
         if not conversation_container:
             raise AppError(
@@ -200,18 +199,3 @@ class ConversationValidatorChain:
             )
 
         return self
-
-
-# Line 77:
-# try:
-#     general_documents = request.app.state.cache_container.get("general_documents")
-#     if not general_documents:
-#         # Create a Documents repository may be the best approach
-#         general_documents = load_general_documents(agent_repo.general_pages())
-#         request.app.state.cache_container["general_documents"] = general_documents
-# except (OSError, ValueError) as error:
-#     LOG.error("Failed to load general documents: %s", error)
-#     raise AppError(
-#         code="KNOWLEDGE_UNAVAILABLE",
-#         message="Required knowledge is unavailable",
-#         status_code=503) from error
