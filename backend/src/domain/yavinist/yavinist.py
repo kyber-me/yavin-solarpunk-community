@@ -44,7 +44,7 @@ class Yavinist:
         )
 
 
-    def send_message(self, message: str, thread_id: str | None) -> dict[str, Any]:
+    def respond_to(self, message: str, thread_id: str | None) -> dict[str, Any]:
         if not thread_id:
             raise ValueError("thread_id is required")
 
