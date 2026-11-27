@@ -72,7 +72,34 @@ bancos vetoriais e bases de conhecimento. O assistente mantém o frontend,
 adaptado aos contratos do backend; implementações no backend exigem delegação
 pontual conforme a fronteira abaixo.
 
-Antes de editar arquivos para uma tarefa de implementação delegada no backend, aplique
+### Triagem de mudanças pequenas no backend
+
+**Data:** 27/11/2026
+
+**Questão:** quando uma alteração localizada pode seguir sem o harness?
+
+**Opções consideradas:** classificar toda implementação ou fazer uma triagem direta.
+
+**Decisão:** antes de abrir a skill de classificação, confira se todos os critérios abaixo se aplicam.
+
+- O Idealizador autorizou a alteração específica.
+- O escopo é localizado e reversível. Os chamadores afetados podem ser
+  identificados por busca e atualizados juntos.
+- A mudança preserva o comportamento e os contratos externos. Alterações em
+  dados persistidos, dependências, configuração de execução ou integrações
+  seguem o harness.
+- Uma verificação local e focada é suficiente para confirmar o resultado.
+
+**Motivo:** uma renomeação interna, como `Yavinist.send_message` para
+`respond_to` com atualização do chamador, pode ser verificada diretamente.
+
+**O que continua aberto:** refinar a triagem conforme surgirem casos limítrofes.
+
+**Próximo passo:** quando todos os critérios se aplicarem, execute a mudança
+autorizada, valide e relate o resultado. Se algum critério falhar ou o impacto
+continuar incerto após a busca, siga o harness.
+
+Para as demais tarefas de implementação delegada no backend, aplique, antes das edições,
 [a skill de classificação](.agents/skills/classificar-tarefa/SKILL.md): complexidade
 e risco de 1 a 5, com nível igual ao maior valor e justificativas concretas.
 Cada classificação gera um JSON datado e versionável em `dev/harness/`, antes das
@@ -83,7 +110,7 @@ aguarde seu OK depois da troca. Só então aplique
 e grave `planejamento.json` na mesma tarefa: plano mínimo no nível 1, abordagem
 discutida no nível 2 e fases/subtarefas com dependências e critérios verificáveis
 nos níveis 3 a 5. O tratamento usa `nivel = max(complexidade, risco)`.
-A transição e o OK são exigidos em todos os níveis. Confira o modo real da sessão;
+A transição e o OK são exigidos em todos os níveis classificados. Confira o modo real da sessão;
 se indisponível ou não ativado, aguarde a troca ou exceção expressa para planejar
 fora dele. Mensagens de planejamento não comprovam ativação do modo.
 O OK permite planejar, não implementar. Apresente a versão concreta do plano e
