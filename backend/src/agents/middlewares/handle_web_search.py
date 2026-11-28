@@ -1,3 +1,25 @@
+# ┌────────────────────────────────────────────────────────────────────────────────────────────────────┐
+# │ Revisão de wrap_tool_call · Busca e extração no Tavily                                             │
+# ├────────────────────────┬──────────────────────────────────┬────────────────────────────────────────┤
+# │ Etapa                  │ Possível falha                   │ Ajuste sugerido                        │
+# ├────────────────────────┼──────────────────────────────────┼────────────────────────────────────────┤
+# │ Entrada do handler     │ Command não tem .content.        │ Conferir se é ToolMessage antes de ler │
+# │                        │                                  │ .content.                              │
+# ├────────────────────────┼──────────────────────────────────┼────────────────────────────────────────┤
+# │ Seleção por score      │ max() lança ValueError quando    │ Devolver o resultado original se a     │
+# │                        │ results está vazio.              │ lista estiver vazia.                   │
+# ├────────────────────────┼──────────────────────────────────┼────────────────────────────────────────┤
+# │ Retorno da extração    │ Texto de erro pode quebrar. Sem  │ Validar o dicionário e a lista.        │
+# │                        │ results, a busca perde os        │ Devolver a busca original se a         │
+# │                        │ trechos originais.               │ extração falhar.                       │
+# ├────────────────────────┼──────────────────────────────────┼────────────────────────────────────────┤
+# │ Junção por URL         │ URL ausente do índice faz .get() │ Conferir found antes de atualizar      │
+# │                        │ devolver None.                   │ raw_content.                           │
+# ├────────────────────────┼──────────────────────────────────┼────────────────────────────────────────┤
+# │ Imagens da extração    │ A ausência de images gera        │ Se images for opcional, usar           │
+# │                        │ KeyError.                        │ r.get("images", []).                   │
+# └────────────────────────┴──────────────────────────────────┴────────────────────────────────────────┘
+
 from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
 from typing import Callable, Any
 
