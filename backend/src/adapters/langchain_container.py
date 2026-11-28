@@ -9,7 +9,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.store.base import BaseStore
 from langgraph.types import StateSnapshot, Checkpointer
 
-from src.agents.middlewares.handle_web_search import HandleWebSearch
+from src.agents.middlewares.handle_web_search import WebSearchHandler
 from src.adapters.drivens.ai_providers import NvidiaProviderAdapter, OllamaProviderAdapter
 from src.adapters.drivens.language_models import Nemotron3_5SuperVL120bA12b
 
@@ -80,7 +80,7 @@ class LangchainAgentContainer:
             checkpointer=options["checkpointer"],
             store=options["store"],
             tools=load_tools(roles) + [create_base_knowledge_tool(retriever=options["retriever"])],
-            middleware=[HandleWebSearch()]
+            middleware=[WebSearchHandler()]
         )
 
     def invoke(self, message: str, thread_id: str) -> dict[str, str]:

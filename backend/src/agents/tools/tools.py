@@ -26,9 +26,6 @@ def web_search(
         # exclude_domains=None
     )
 
-    # t.as_tool(name="web_search").invoke()
-    # return t
-
     # Return a command from here? Use the url extractor by Tavily
     return t.as_tool(name="web_search")
 
