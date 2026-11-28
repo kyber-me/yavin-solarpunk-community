@@ -48,4 +48,4 @@ class Yavinist:
         if not thread_id:
             raise ValueError("thread_id is required")
 
-        return self.agent.invoke(message, thread_id, [])
+        return self.agent.invoke(message, thread_id)

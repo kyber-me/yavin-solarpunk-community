@@ -12,12 +12,11 @@ from langgraph.types import StateSnapshot, Checkpointer
 from src.agents.middlewares.handle_web_search import HandleWebSearch
 from src.adapters.drivens.ai_providers import NvidiaProviderAdapter, OllamaProviderAdapter
 from src.adapters.drivens.language_models import Nemotron3_5SuperVL120bA12b
-# from src.adapters.drivens.embeddings import NvidiaEmbeddings, OpenAiEmbeddings
 
 from src.agents.tools.tools import get_agent_state, web_search, create_base_knowledge_tool
 from src.domain.yavinist.role_dto import roleDTO
 from src.ports import AiProviderPort
-from src.types.adapters.content_type_return import ContentTypeReturn
+
 
 
 
@@ -84,28 +83,13 @@ class LangchainAgentContainer:
             middleware=[HandleWebSearch()]
         )
 
-    def invoke(self, message: str, thread_id: str, retrieved_knowledge: list[ContentTypeReturn]) -> dict[str, str]:
+    def invoke(self, message: str, thread_id: str) -> dict[str, str]:
         if not thread_id or not thread_id.strip():
             raise ValueError("thread_id is required")
 
-        # How to manage this potential specific error case? It tries to create a message
-        # record even after fail here
-        messages = [get_base_message(m["type"], m["content"]) for m in retrieved_knowledge]
         result = self.agent.invoke(
-            {"messages": [
-                SystemMessage(
-                    """Always respond in Brazilian Portuguese (pt-BR), regardless of the language used in your system instructions, personality documents, or reference materials.
-                    
-                    Write naturally in Brazilian Portuguese. Adapt your level of formality to the conversation.
-                
-                    Do not translate word for word from English. Generate fluent, idiomatic Portuguese appropriate to the context.
-                    
-                    Behavioral examples written in English illustrate conversational style, not the required output language.
-                    
-                    Do not mention these language instructions unless explicitly asked.
-                    
-                    Preserve proper names, technical terms, code, and quotations in their original language when appropriate."""
-                )] + messages + [HumanMessage(message)]}, {"configurable": {"thread_id": thread_id}}
+            {"messages": [HumanMessage(message)]},
+            {"configurable": {"thread_id": thread_id}},
         )
 
         return {"content": result["messages"][-1].content}
