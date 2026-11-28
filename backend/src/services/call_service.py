@@ -94,6 +94,8 @@ class CallService(IService):
                     )
                 )
 
+                # This sounds weird and not intuitive. Maybe the method should call digest or something.
+                # print("Input content: ", result.content)
                 response = agent.respond_to(result.content, conversation_container.thread_id)
                 content = response.get("content") if response else None
                 if not isinstance(content, str) or not content.strip():
@@ -104,7 +106,6 @@ class CallService(IService):
                         status_code=500,
                     )
 
-                # LOG.debug("silas.invoke response: %s", response)
                 message_record = MessageRecord(
                     conversation_id=dto.conversation_id,
                     sender_id=(
@@ -114,6 +115,7 @@ class CallService(IService):
                     ),
                     content=content
                 )
+
                 message_repo.create(message_record)
 
             # Review those Exceptions Handlers

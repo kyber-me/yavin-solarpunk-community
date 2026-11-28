@@ -92,6 +92,9 @@ class LangchainAgentContainer:
             {"configurable": {"thread_id": thread_id}},
         )
 
+        # What does this "return" looks like?
+        print("RESULT [inside invoke - final response]: ", result)
+
         return {"content": result["messages"][-1].content}
 
 
