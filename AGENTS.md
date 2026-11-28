@@ -4,7 +4,16 @@ Este arquivo consolida o contexto operacional necessário para o Codex ou outra 
 agêntica retomar o desenvolvimento de Yavin. Ele não faz parte da base de conhecimento
 dos agentes da simulação.
 
-## Retomada atual — 09/11/2026
+## Retomada atual — 28/11/2026
+
+**Natureza:** orientação operacional de desenvolvimento.
+Leia o [ponto de retomada de 28/11](dev/retomada-2026-11-28.md) antes de propor
+trabalho. Ele registra a identidade de Silas no PostgreSQL, o fluxo de conversa e
+recuperação atual, os limites conhecidos da pesquisa web, as validações e o
+recorte do Graphify. A busca com extração integral é experimental e seus ajustes
+pendentes ainda exigem autorização específica.
+
+## Registro anterior — 09/11/2026
 
 **Natureza:** orientação operacional de desenvolvimento.
 Leia [`dev/retomada-2026-11-09.md`](dev/retomada-2026-11-09.md) antes de propor
@@ -217,13 +226,13 @@ foram recuperados de cópias e registros locais. A proveniência está em
 
 1. [`README.md`](./README.md) — apresentação pública, orientação da pesquisa e síntese técnica.
 2. [Backlog de Yavin no Notion](https://app.notion.com/p/b1b5fc362a94481cbe25b45786fc7769) — pendências, prioridades e critérios; consultar por demanda.
-3. [`backend/src/agents/base_knowledge/atas/ATA_001_Fundacao_de_Yavin.md`](./backend/src/agents/base_knowledge/atas/ATA_001_Fundacao_de_Yavin.md) —
+3. [Ata de fundação](./backend/src/agents/base_knowledge/history/draft/ATA_001_Fundacao_de_Yavin.md) —
    conclusões e questões abertas da fundação.
-4. [`backend/src/agents/base_knowledge/transcriptions/CONVERSA_001_A_Fundacao_de_Yavin.md`](./backend/src/agents/base_knowledge/transcriptions/CONVERSA_001_A_Fundacao_de_Yavin.md) —
+4. [Conversa de fundação](./backend/src/agents/base_knowledge/history/draft/CONVERSA_001_A_Fundacao_de_Yavin.md) —
    argumentos, correções e evolução das ideias.
-5. [`backend/src/agents/base_knowledge/projeto/PROJETO_DE_PESQUISA_YAVIN.md`](./backend/src/agents/base_knowledge/projeto/PROJETO_DE_PESQUISA_YAVIN.md) —
+5. [`backend/src/agents/base_knowledge/institutional/YAVIN_RESEARCH_PROJECT.md`](./backend/src/agents/base_knowledge/institutional/YAVIN_RESEARCH_PROJECT.md) —
    pergunta central, objetivo e limites da pesquisa; orientação técnica para humanos e agentes.
-6. [`backend/src/agents/base_knowledge/manifestos/`](./backend/src/agents/base_knowledge/manifestos/) — referências conceituais
+6. [`backend/src/agents/base_knowledge/library/`](./backend/src/agents/base_knowledge/library/) — referências conceituais
    da comunidade.
 
 ## Fronteira de responsabilidade
@@ -400,20 +409,13 @@ Essa organização ainda não é uma arquitetura definitiva. Os arquivos JSON em
 desenvolvimento e ainda não constituem um contrato oficial ou uma fonte única de verdade
 do domínio.
 
-A implementação concreta de `Agent` está em
-[`backend/src/agents/agent.py`](backend/src/agents/agent.py). A classe carrega como
-base de conhecimento da simulação apenas:
-
-```text
-backend/src/agents/base_knowledge/atas/
-backend/src/agents/base_knowledge/manifestos/
-backend/src/agents/base_knowledge/transcriptions/
-```
-
-O documento de entrada da pesquisa está na categoria `backend/src/agents/base_knowledge/projeto/`.
-Essa categoria ainda não é carregada por `Agent`; sua inclusão no contexto está
-pendente e permanece sob responsabilidade do Idealizador. Não acomodar esse documento
-em atas ou manifestos apenas para fazê-lo entrar no carregador existente.
+A rota `POST /conversation/message` usa `CallService` para construir um
+[`Yavinist`](backend/src/domain/yavinist/yavinist.py), que delega a execução ao
+[`LangchainAgentContainer`](backend/src/adapters/langchain_container.py).
+A ferramenta `get_base_knowledge` consulta o retriever fornecido pelo
+[`QdrantVectorStoreContainer`](backend/src/adapters/vector_store.py).
+O conjunto inicial definido pelo adapter inclui o projeto de pesquisa e três
+referências da biblioteca. Os registros de fundação ficam em `history/draft/`.
 
 A API usa o seed para atualizar a identidade de Silas no PostgreSQL ao iniciar.
 O serviço de conversa lê `documents.content` para compor o prompt de sistema e
@@ -426,14 +428,12 @@ automaticamente no contexto dos agentes da simulação.
 O `backend/main.py` é um entrypoint provisório da API e ainda não representa uma
 interface de execução definitiva.
 
-A criação do checkpointer fica em
-`backend/src/agents/infra/open_checkpointer_helper.py`. O `lifespan` da API mantém um
-`PostgresSaver` compartilhado por processo, executa `setup()` na inicialização e
-fecha a conexão na parada. O serviço recebe esse recurso e o repassa para `Agent`.
-O estado do grafo é persistido por `thread_id`; conversas e mensagens também têm
-registros próprios no PostgreSQL. `CHAT_CACHE` é um resquício fora do fluxo ativo. Atualmente, o `.env` é carregado ao importar `backend/src/agents/agent.py`, um
-efeito colateral do import. A política de conexões permanece provisória; qualquer
-alteração do backend exige consulta prévia ao Idealizador.
+Os recursos de checkpoint e store são abertos por
+[`open_db_connections_helper.py`](backend/src/agents/infra/open_db_connections_helper.py)
+no `lifespan`. O serviço repassa o `PostgresSaver` e o `PostgresStore` para a
+composição do agente. O estado do grafo é persistido por `thread_id` e as
+conversas e mensagens têm registros próprios no PostgreSQL. A política de conexões
+permanece provisória.
 
 ## Criação persistida de conversas — incremento de 07/11/2026
 
