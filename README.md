@@ -136,9 +136,9 @@ recursos do painel.
 |---|---|
 | Interface | React, TypeScript e Vite; mapa 2D interativo e painel de conversas. |
 | API | Python e FastAPI; entrada de mensagens e serviços de aplicação. |
-| Agente | LangChain e LangGraph; instruções, contexto documental, ferramentas e execução. |
+| Agente | LangChain e LangGraph, com NVIDIA Nemotron 3.5 Super VL para geração de respostas. |
 | Persistência agêntica | PostgreSQL e `PostgresSaver`; checkpoints associados às threads. |
-| Conhecimento documental | Markdown versionado; atas, conversas, referências e orientação da pesquisa. |
+| Conhecimento documental | Markdown versionado, com recuperação via Qdrant e embeddings da NVIDIA. |
 | Ambiente Python | Dependências e execução gerenciadas com `uv`. |
 
 A arquitetura está evoluindo com o protótipo. Os checkpoints preservam o estado do
@@ -148,8 +148,11 @@ esses registros pela API, sem histórico em armazenamento local do navegador.
 ### Execução local
 
 Para executar o backend, são necessários Python 3.14 ou superior, `uv`, acesso a um
-PostgreSQL e uma chave da OpenAI para o modelo atualmente configurado. Configure
-`DATABASE_URI` e `OPENAI_API_KEY` em `backend/.env`, com valores do seu ambiente.
+PostgreSQL e Qdrant local em `http://localhost:6333`. Configure `DATABASE_URI`,
+`NVIDIA_API_KEY` e `TAVILY_API_KEY` em `backend/.env`, com valores do seu ambiente.
+A chave da NVIDIA é usada para o modelo `nvidia/nemotron-3.5-super-vl-120b-a12b`
+e para os embeddings da base documental. A chave da Tavily habilita a busca web
+experimental de Silas.
 Em ambiente novo, aplique explicitamente `backend/src/persistence`
 uma vez. Na inicialização, o checkpointer prepara suas tabelas; a conexão precisa de permissão
 para essa operação. Chamadas ao modelo utilizam a conta associada à chave.
