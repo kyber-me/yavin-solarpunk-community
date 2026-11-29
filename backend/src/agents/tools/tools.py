@@ -32,7 +32,7 @@ def web_search(
 
 @tool
 def get_agent_state(runtime: ToolRuntime) -> dict:
-    """Return the state of an agent"""
+    """Return the state of an agent_adapter"""
     return runtime.state
 
 

@@ -28,7 +28,7 @@ class SendMessageServiceMessageTests(unittest.TestCase):
         self.agent = self.enterContext(patch('src.services.call_service.py.Agent')).return_value
         self.agent.invoke.return_value = {'content': 'Resposta'}
         agents = self.enterContext(patch('src.services.call_service.py.AgentRepository')).return_value
-        agents.get.return_value = SimpleNamespace(id='silas', name='Silas', identity='identity')
+        agents.get.return_value = SimpleNamespace(id='silas', name='Silas', identity='identity_prompt')
         agents.general_pages.return_value = {'manifesto': 'page-1', 'research_project': 'page-2'}
         self.enterContext(patch('src.services.call_service.py.load_general_documents', return_value=['manifesto', 'project']))
 
@@ -52,14 +52,14 @@ class SendMessageServiceMessageTests(unittest.TestCase):
         self.assertEqual(record.created_at.utcoffset(), timedelta(0))
 
     def test_app_error_preserved_at_each_operation(self):
-        for operation in ('incoming', 'agent', 'outgoing'):
+        for operation in ('incoming', 'agent_adapter', 'outgoing'):
             with self.subTest(operation=operation):
                 error = AppError(code='TEST_ERROR', message='Specific failure', status_code=409)
                 self.messages.create.side_effect = lambda record: record
                 self.agent.invoke.side_effect = None
                 if operation == 'incoming':
                     self.messages.create.side_effect = error
-                elif operation == 'agent':
+                elif operation == 'agent_adapter':
                     self.agent.invoke.side_effect = error
                 else:
                     self.messages.create.side_effect = [SimpleNamespace(content='Olá'), error]

@@ -1,0 +1,42 @@
+from fastapi import Request
+from langchain_core.messages import BaseMessage
+from langgraph.checkpoint.postgres import PostgresSaver
+
+# - Qual é a implicação e o propósito de não exigir um `conversation_id`
+# (ou um sender/ participant) neste requisição?
+# 1. Uma thread representa um fluxo de interações entre agentes (humanos ou artificiais).
+# No contexto de Yavin, provavelmente estaremos lidando com uma conversa/ reunião.
+# A princípio, a única forma de encerrar uma conversa/ reunião é encerra-la explicitamente
+# (apenas um usuário humano pode faze-lo). Encerrar uma conversa não significa apagar uma thread.
+# Uma thread nunca deve ser apagada. Uma thread pode ser 'sumarizada' e entendida como metadado para
+# possível análise posterior.
+# Do ponto vista da aplicação uma thread não deve ser acessada sem uma conversa atrelada. Se 2 ou 3 agentes,
+# decidem retomar um determinado assunto representado na camada lógica pela thread, o sistema deve ser
+# capaz de iniciar uma NOVA conversa com aquela mesmo `thread_id`. A princípio uma nova conversa indica
+# esta retomada mas não há critério suficiente para justificar ainda a criação de uma nova conversa.
+# Poderá haver um TTL de conversa e um TTL de thread. Conversas são definitivamente encerradas e threads
+# são sumarizadas/ alteradas. Poderão ser reutilizadas mas não terão toda a informação disponível da
+# thread original.
+def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: str | None = None) -> list[BaseMessage]:
+    checkpointer: PostgresSaver = request.app.state.checkpointer
+    config = {
+        "configurable": {
+            "thread_id": thread_id,
+            # "checkpoint_id": checkpoint_id,
+            # "checkpoint_ns": ""
+        }
+    }
+
+    if checkpoint_id is not None and len(checkpoint_id.strip()) > 0:
+        config["configurable"]["checkpoint_id"] = checkpoint_id
+
+    checkpoint_tuple = checkpointer.get_tuple(config)
+    if not checkpoint_tuple:
+        raise ValueError("No checkpoint found for thread_id {}".format(thread_id))
+
+    print("checkpoint tuple: ", checkpoint_tuple)
+
+    messages: list[BaseMessage] = checkpoint_tuple.checkpoint["channel_values"].get("messages", [])
+
+    return messages
+

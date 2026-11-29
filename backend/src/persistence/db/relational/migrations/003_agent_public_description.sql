@@ -1,4 +1,4 @@
--- Optional public copy for agent discovery; identity remains a separate document.
+-- Optional public copy for agent_adapter discovery; identity_prompt remains a separate document.
 BEGIN;
 
 ALTER TABLE yavin.agents

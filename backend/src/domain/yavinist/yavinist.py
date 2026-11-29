@@ -17,7 +17,7 @@ class Yavinist:
     id: str
     roles: list[roleDTO]
     name: str
-    agent: LangchainAgentContainer
+    agent_adapter: LangchainAgentContainer
 
     def __init__(self,
         vector_database: QdrantVectorStoreContainer,
@@ -32,7 +32,7 @@ class Yavinist:
         self.id = unique_identifier #or str(ULID())
         self.roles = roles
         self.name = name
-        self.agent = LangchainAgentContainer(
+        self.agent_adapter = LangchainAgentContainer(
             name.lower(),
             roles,
             LangchainAgentContainerOptions(
@@ -48,4 +48,4 @@ class Yavinist:
         if not thread_id:
             raise ValueError("thread_id is required")
 
-        return self.agent.invoke(message, thread_id)
+        return self.agent_adapter.invoke(message, thread_id)

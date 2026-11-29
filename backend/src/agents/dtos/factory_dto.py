@@ -10,12 +10,15 @@ class FactoryDTO:
     vector_database: QdrantVectorStoreContainer
     checkpointer: Checkpointer
     store: BaseStore
-    identity_prompt: str
 
-    def __init__(self, id: str, vector_database: QdrantVectorStoreContainer, checkpointer: Checkpointer, store: BaseStore, identity_prompt: str):
+    def __init__(self,
+        id: str,
+        vector_database: QdrantVectorStoreContainer,
+        checkpointer: Checkpointer,
+        store: BaseStore):
+
         self.id = id
         self.vector_database = vector_database
         self.checkpointer = checkpointer
         self.store = store
-        self.identity_prompt = identity_prompt
 

@@ -8,9 +8,10 @@ from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.store.base import BaseStore
 from langgraph.types import StateSnapshot, Checkpointer
+from pydantic import BaseModel, Field
 
 from src.agents.middlewares.handle_web_search import WebSearchHandler
-from src.adapters.drivens.ai_providers import NvidiaProviderAdapter, OllamaProviderAdapter
+from src.adapters.drivens.ai_providers import NvidiaProviderAdapter
 from src.adapters.drivens.language_models import Nemotron3_5SuperVL120bA12b
 
 from src.agents.tools.tools import get_agent_state, web_search, create_base_knowledge_tool
@@ -53,6 +54,10 @@ def load_tools(role: list[roleDTO]) -> list[BaseTool]:
 
     return tools
 
+class GetStateDTO(BaseModel):
+    thread_id: str = Field(min_length=1)
+    checkpoint_id: str = Field(default=None)
+    get_full_history: bool = Field(default=False)
 
 class LangchainAgentContainer:
     _provider: AiProviderPort
@@ -97,14 +102,18 @@ class LangchainAgentContainer:
 
         return {"content": result["messages"][-1].content}
 
-
-    def get_state(self, thread_id: str, checkpoint_id: str = "", get_full_history: bool = False) -> list[StateSnapshot]:
-        config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
-        if checkpoint_id:
-            config["configurable"]["checkpoint_id"] = checkpoint_id
-        if get_full_history:
+    # - Quais são as possibilidades de retorno deste método?
+    # 1. Todo o histórico do agente com base no `thread_id`. Usa `get_state_history`
+    # 2. Retorna um `get_state` com `thread_id`. `get_state` retorna o estado ATUAL do grafo, incluindo
+    # as mensagens que foram atribuídas a thread especificada.
+    def get_state(self, get_state_dto: GetStateDTO) -> list[StateSnapshot]:
+        if not get_state_dto.thread_id.strip():
+            raise ValueError("thread_id is required")
+        config: RunnableConfig = {"configurable": {"thread_id": get_state_dto.thread_id}}
+        if get_state_dto.get_full_history:
             return list(self.agent.get_state_history(config))
 
+        config["configurable"]["checkpoint_id"] = get_state_dto.checkpoint_id if get_state_dto.checkpoint_id is not None else None
         return [self.agent.get_state(config)]
 
 
@@ -124,7 +133,7 @@ def get_base_message(m_type: Literal["system", "human", "ai"],
 
 # def get_agent(self) -> AgentExecutor:
 #     return AgentExecutor.from_agent_and_tools(
-#         agent=self.agent,
-#         tools=self.agent.tools,
+#         agent_adapter=self.agent_adapter,
+#         tools=self.agent_adapter.tools,
 #         verbose=True
 #     )

@@ -38,3 +38,4 @@ def list_messages(request: Request, conversation_id: str, sender_id: str, limit:
         id=record.id, sender_id=record.sender_id, content=record.content, created_at=record.created_at,
     ) for record in records[:limit] if record.deleted_at is None],
         next_offset=offset + limit if len(records) > limit else None)
+

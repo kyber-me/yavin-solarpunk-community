@@ -13,4 +13,4 @@
 #     )
 #     identity_content = identity_file.read_text(encoding="utf-8")
 #     with open_checkpointer() as checkpointer:
-#         return Yavinist("Silas", checkpointer, identity_content).agent
+#         return Yavinist("Silas", checkpointer, identity_content).agent_adapter

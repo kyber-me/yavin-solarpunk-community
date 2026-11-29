@@ -1,4 +1,4 @@
-"""Agent and mandatory document records. General documents have no agent FK."""
+"""Agent and mandatory document records. General documents have no agent_adapter FK."""
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,7 +16,7 @@ IDENTITY_FILE = Path(__file__).resolve().parents[3] / "agents/prompts/conversati
 class AgentRecord:
     id: str
     name: str
-    identity: str
+    identity_prompt: str
 
 
 class AgentRepository:
@@ -48,7 +48,7 @@ class AgentRepository:
     def get(self, agent_id: str) -> AgentRecord | None:
         with self.pool.connection() as conn:
             with conn.cursor(row_factory=dict_row) as cursor:
-                cursor.execute("SELECT a.id, a.name, d.content AS identity FROM agents a JOIN documents d ON d.agent_id = a.id AND d.kind = 'identity' WHERE a.id = %s", (agent_id,))
+                cursor.execute("SELECT a.id, a.name, d.content AS identity_prompt FROM agents a JOIN documents d ON d.agent_id = a.id AND d.kind = 'identity' WHERE a.id = %s", (agent_id,))
                 row = cursor.fetchone()
                 return AgentRecord(**row) if row else None
 

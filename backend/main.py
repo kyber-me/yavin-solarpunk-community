@@ -11,10 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from src.services.real_time_call_service import RealTimeCallService
 from src.agents.infra.open_db_connections_helper import open_store
 from src.agents.infra.open_db_connections_helper import open_checkpointer
 from src.persistence.db.relational.conversation_pool import open_conversation_pool
-from src.services.call_service import CallService
 from src.services.create_conversation_service import CreateConversationService
 from src.services.agent_catalog_service import get_agent_catalog
 from src.types.app_error import AppError
@@ -22,37 +22,39 @@ from src.types.dtos.api_response import ApiError, ApiResponse
 from src.types.dtos.send_message_service_request import SendMessageRequest
 from src.types.dtos.create_conversation_request import CreateConversationRequest, UpdateConversationTitleRequest
 from src.types.dtos.agent_catalog import AgentCatalog
-from src.services.helpers.conversation_history import list_conversations, list_messages
+from src.services.runners.postgres.conversation_history import list_conversations, list_messages
+from src.services.runners.langchain.checkpointer_history import list_messages_by_thread_id
 from src.persistence.db.relational.agent_repository import AgentRepository
+# from src.persistence.db.relational.conversation_repository import PostgresConversationRepository
 from src.types.dtos.conversation_history import ConversationPage, MessagePage
 from src.services.update_conversation_title_service import UpdateConversationTitleService
 from src.persistence.cache.container import cache_container
 from src.constants import IDEALIZADOR_ACCESS_KEY_ENV
 from src.types.dtos.idealizador_access import IdealizadorAccessRequest
 from src.adapters.vector_store import QdrantVectorStoreContainer
-from src.adapters.drivens.embeddings import NvidiaEmbeddings as NvidiaEmbeddingsAdapter, OpenAiEmbeddings
+from src.adapters.drivens.embeddings import NvidiaEmbeddings as NvidiaEmbeddingsAdapter #OpenAiEmbeddings
 
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 
 @asynccontextmanager
-async def lifespan(super_app: FastAPI):
+async def lifespan(app: FastAPI):
     db_uri = os.getenv("DATABASE_URI")
     if not db_uri:
         raise ValueError("DATABASE_URI environment variable not set.")
 
-    super_app.state.cache_container = cache_container
+    app.state.cache_container = cache_container
     vector_store_container = QdrantVectorStoreContainer(NvidiaEmbeddingsAdapter())
-    super_app.state.vector_store_container = vector_store_container
+    app.state.vector_store_container = vector_store_container
     with open_conversation_pool(db_uri) as pool:
         # Why AgentRepository?
         AgentRepository(pool).seed()
-        super_app.state.conversation_pool = pool
+        app.state.conversation_pool = pool
         with open_checkpointer() as checkpointer:
-            super_app.state.checkpointer = checkpointer
+            app.state.checkpointer = checkpointer
             with open_store() as store:
-                super_app.state.store = store
+                app.state.store = store
                 yield
 
 app = FastAPI(lifespan=lifespan)
@@ -124,7 +126,7 @@ async def list_agents(request: Request):
 @app.post("/conversation/message", response_model=ApiResponse[dict[Any, Any]])
 async def chat(payload: SendMessageRequest, request: Request):
     result = await run_in_threadpool(
-        CallService.run, payload, request
+        RealTimeCallService.run, payload, request
     )
 
     return ApiResponse(data=result)
@@ -138,6 +140,20 @@ async def conversations(
     result = await run_in_threadpool(list_conversations, request, sender_id, limit, offset)
     return ApiResponse(data=result)
 
+@app.get("/threads/{thread_id}/messages")
+async def conversation_messages_by_thread_id(
+        thread_id: str, request: Request, checkpoint_id: str | None = None,
+        # limit: int = Query(default=100, ge=1, le=100), offset: int = Query(default=0, ge=0),
+):
+    try:
+        result = await run_in_threadpool(list_messages_by_thread_id, request, thread_id, checkpoint_id)
+        return ApiResponse(data=result) # O código 200 não fica explícito?
+    except ValueError:
+        raise AppError(
+            code="THREAD_NOT_FOUND",
+            message="thread inexistente.",
+            status_code=404,
+        )
 
 @app.get("/conversations/{conversation_id}/messages", response_model=ApiResponse[MessagePage])
 async def messages(

@@ -41,7 +41,7 @@ def verify_persistence(case, saver, restore=None):
     other = thread + '-other'
     try:
         with tracing_context(enabled=False), patch('src.agents.yavinist.py.py.create_agent', side_effect=test_graph), patch.object(
-            __import__('src.agents.agent', fromlist=['_retrieval_knowledge']), '_retrieval_knowledge', return_value=[SystemMessage('reference')]
+            __import__('src.agents.agent_adapter', fromlist=['_retrieval_knowledge']), '_retrieval_knowledge', return_value=[SystemMessage('reference')]
         ) as knowledge:
             Agent('Silas', None, saver).invoke('first', thread)
             if restore:

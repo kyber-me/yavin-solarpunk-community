@@ -1,4 +1,4 @@
-"""Explicit PostgreSQL operations, without HTTP or agent dependencies."""
+"""Explicit PostgreSQL operations, without HTTP or agent_adapter dependencies."""
 from typing import TYPE_CHECKING
 
 from psycopg import Connection

@@ -1,4 +1,4 @@
-"""Public catalog contract; IDs identify available participants, not agent instances."""
+"""Public catalog contract; IDs identify available participants, not agent_adapter instances."""
 from pydantic import BaseModel
 
 

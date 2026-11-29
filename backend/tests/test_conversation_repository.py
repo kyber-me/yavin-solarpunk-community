@@ -69,7 +69,7 @@ class RepositoryIntegrationTests(unittest.TestCase):
 
     def test_create_read_reconnect_and_isolate(self):
         first = self.record()
-        second = self.record('other-agent')
+        second = self.record('other-agent_adapter')
         self.assertEqual(self.repo.create(first), first)
         self.repo.create(second)
         with open_conversation_pool(self.uri) as other_pool:
@@ -125,8 +125,8 @@ class RepositoryIntegrationTests(unittest.TestCase):
     def test_other_unique_violation_is_not_a_duplicate_conversation(self):
         first = self.repo.create(self.record())
         with self.assertRaises(UniqueViolation):
-            self.repo.create(replace(self.record('other-agent'), thread_id=first.thread_id))
-        self.assertIsNone(self.repo.get_active_by_participants(self.sender, 'other-agent'))
+            self.repo.create(replace(self.record('other-agent_adapter'), thread_id=first.thread_id))
+        self.assertIsNone(self.repo.get_active_by_participants(self.sender, 'other-agent_adapter'))
         self.assertIsNotNone(self.repo.get_by_id(first.id))
 
     def test_reject_bad_participants_and_naive_time_before_write(self):

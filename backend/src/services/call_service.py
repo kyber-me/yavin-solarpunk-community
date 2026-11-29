@@ -7,7 +7,7 @@ from src.persistence.db.relational.message_record import MessageRecord
 from src.persistence.db.relational.message_repository import PostgresMessageRepository
 from src.services.service_interface import IService
 from src.types.dtos.send_message_service_request import SendMessageRequest, Message
-from src.services.helpers.message_mapper import message_to_record
+from services.helpers.message_mapper import message_to_record
 from src.persistence.db.relational.agent_repository import AgentRepository
 from src.agents.knowledge import LOG # Wrong
 from src.agents.factory import build as build_agent
@@ -61,10 +61,10 @@ class CallService(IService):
         message_repo = PostgresMessageRepository(request.app.state.conversation_pool)
         agent_repo = AgentRepository(request.app.state.conversation_pool)
 
-        # 5. Participant id must be the agent id in this specific context
+        # 5. Participant id must be the agent_adapter id in this specific context
         agent_id = conversation_container.participant_id
 
-        # 6. Verifies if the agent is cached (cache the object to save memory instead) plus SQL if not
+        # 6. Verifies if the agent_adapter is cached (cache the object to save memory instead) plus SQL if not
         # Note: database still don't have information about roles
         agent_record = request.app.state.cache_container["agents"].get(agent_id)
 
@@ -73,7 +73,7 @@ class CallService(IService):
             if agent_record is None:
                 raise AppError(
                     code="AGENT_UNAVAILABLE",
-                    message="The conversation agent is unavailable",
+                    message="The conversation agent_adapter is unavailable",
                     status_code=422
                 )
 
@@ -90,16 +90,14 @@ class CallService(IService):
                         vector_database=request.app.state.vector_store_container,
                         checkpointer=request.app.state.checkpointer,
                         store=request.app.state.store,
-                        identity_prompt=agent_record.identity,
+                        identity_prompt=agent_record.identity_prompt,
                     )
                 )
 
-                # This sounds weird and not intuitive. Maybe the method should call digest or something.
-                # print("Input content: ", result.content)
                 response = agent.respond_to(result.content, conversation_container.thread_id)
                 content = response.get("content") if response else None
                 if not isinstance(content, str) or not content.strip():
-                    LOG.error("An error has occurred: the agent was not able tor respond.")
+                    LOG.error("An error has occurred: the agent_adapter was not able tor respond.")
                     raise AppError(
                         code="INTERNAL_SERVER_ERROR",
                         message="An error has occurred",
