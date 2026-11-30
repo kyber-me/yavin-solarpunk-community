@@ -4,7 +4,19 @@ Este arquivo consolida o contexto operacional necessário para o Codex ou outra 
 agêntica retomar o desenvolvimento de Yavin. Ele não faz parte da base de conhecimento
 dos agentes da simulação.
 
-## Retomada atual — 28/11/2026
+## Retomada atual — 30/11/2026
+
+**Natureza:** orientação operacional de desenvolvimento.
+Leia o [ponto de retomada de 30/11](dev/retomada-2026-11-30.md) antes de propor
+trabalho. O histórico por thread está em implementação parcial. A rota experimental
+`GET /threads/{thread_id}/messages` lê o checkpoint, e o presenter decodifica
+resultados de `web_search` associados por `tool_call_id`. As duas P0 sobre chamadas
+em mensagens de IA com texto e JSON malformado ficam para a próxima rodada.
+O registro detalha as validações e a divisão de trabalho discutida. A classificação
+do bloco de arquivamento ainda não começou. Confira o Git e os processos locais
+antes de iniciar serviços ou editar o backend.
+
+## Registro anterior — 28/11/2026
 
 **Natureza:** orientação operacional de desenvolvimento.
 Leia o [ponto de retomada de 28/11](dev/retomada-2026-11-28.md) antes de propor
@@ -409,7 +421,7 @@ Essa organização ainda não é uma arquitetura definitiva. Os arquivos JSON em
 desenvolvimento e ainda não constituem um contrato oficial ou uma fonte única de verdade
 do domínio.
 
-A rota `POST /conversation/message` usa `CallService` para construir um
+A rota `POST /conversation/message` usa `RealTimeCallService` e a fábrica para construir um
 [`Yavinist`](backend/src/domain/yavinist/yavinist.py), que delega a execução ao
 [`LangchainAgentContainer`](backend/src/adapters/langchain_container.py).
 A ferramenta `get_base_knowledge` consulta o retriever fornecido pelo
@@ -418,8 +430,9 @@ O conjunto inicial definido pelo adapter inclui o projeto de pesquisa e três
 referências da biblioteca. Os registros de fundação ficam em `history/draft/`.
 
 A API usa o seed para atualizar a identidade de Silas no PostgreSQL ao iniciar.
-O serviço de conversa lê `documents.content` para compor o prompt de sistema e
-mantém em cache o registro do agente no processo.
+A fábrica usa o registro do agente em cache ou consulta `documents.content` para
+obter o prompt de sistema. O atributo Python é `identity_prompt`, e o tipo de
+documento no SQL permanece `identity`.
 
 `backend/src/agents/base_knowledge/` é reservado à documentação da comunidade simulada. Este `AGENTS.md`,
 `README.md` e o backlog são suporte ao desenvolvimento e não devem ser incluídos
@@ -431,8 +444,10 @@ interface de execução definitiva.
 Os recursos de checkpoint e store são abertos por
 [`open_db_connections_helper.py`](backend/src/agents/infra/open_db_connections_helper.py)
 no `lifespan`. O serviço repassa o `PostgresSaver` e o `PostgresStore` para a
-composição do agente. O estado do grafo é persistido por `thread_id` e as
-conversas e mensagens têm registros próprios no PostgreSQL. A política de conexões
+composição do agente. O estado do grafo é persistido por `thread_id`. As tabelas
+de conversas e mensagens continuam no PostgreSQL. O envio atual grava o estado
+pelo checkpointer, e o frontend ainda consulta o histórico relacional. Veja a
+divergência de integração no ponto de retomada de 30/11. A política de conexões
 permanece provisória.
 
 ## Criação persistida de conversas — incremento de 07/11/2026
