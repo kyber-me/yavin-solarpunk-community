@@ -70,10 +70,6 @@ class WebSearchHandler(AgentMiddleware):
         result: ToolMessage = handler(request)
 
         if request.tool_call["name"] == "web_search":
-            # print("TYPE: ", type(result)) <class 'langchain_core.messages.tool.ToolMessage'>
-            # print("REQUEST tool_call_id: ", result.tool_call_id, end="\n\n")
-
-            print("RESULT [Inside Handler]: ", result, end="\n\n") # Result é um ToolMessage com uma propriedade "contemt"
 
             tavily_search_adapter = TypeAdapter(TavilySearchResponse)
 

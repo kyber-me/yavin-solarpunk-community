@@ -1,6 +1,19 @@
+import logging
+
 from fastapi import Request
-from langchain_core.messages import BaseMessage
+from pydantic import ValidationError
+
 from langgraph.checkpoint.postgres import PostgresSaver
+
+from src.services.runners.langchain.checkpoint_dto import CheckpointMessageDto
+
+
+LOG = logging.getLogger(__name__)
+
+
+class CheckpointNotFoundError(Exception):
+    pass
+
 
 # - Qual é a implicação e o propósito de não exigir um `conversation_id`
 # (ou um sender/ participant) neste requisição?
@@ -17,7 +30,7 @@ from langgraph.checkpoint.postgres import PostgresSaver
 # Poderá haver um TTL de conversa e um TTL de thread. Conversas são definitivamente encerradas e threads
 # são sumarizadas/ alteradas. Poderão ser reutilizadas mas não terão toda a informação disponível da
 # thread original.
-def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: str | None = None) -> list[BaseMessage]:
+def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: str | None = None) -> list[CheckpointMessageDto] | None:
     checkpointer: PostgresSaver = request.app.state.checkpointer
     config = {
         "configurable": {
@@ -31,12 +44,25 @@ def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: 
         config["configurable"]["checkpoint_id"] = checkpoint_id
 
     checkpoint_tuple = checkpointer.get_tuple(config)
-    if not checkpoint_tuple:
-        raise ValueError("No checkpoint found for thread_id {}".format(thread_id))
+    if checkpoint_tuple is None:
+        LOG.info(f"No checkpoint found for {thread_id}")
+        raise CheckpointNotFoundError(f"No checkpoint found for thread_id {thread_id}")
 
-    print("checkpoint tuple: ", checkpoint_tuple)
+    # print("checkpoint tuple: ", checkpoint_tuple)
 
-    messages: list[BaseMessage] = checkpoint_tuple.checkpoint["channel_values"].get("messages", [])
+    try:
+        messages: list[CheckpointMessageDto] = checkpoint_tuple["channel_values"].get("messages", [])
+        return messages
+    except ValidationError as e:
+        LOG.error(e)
+        raise e
+
+    # return None
+
+
+
+
+
 
     return messages
 

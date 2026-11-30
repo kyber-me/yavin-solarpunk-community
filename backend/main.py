@@ -9,8 +9,10 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
+from src.services.runners.langchain.presenters.present_thread_history import present_thread_history
 from src.services.real_time_call_service import RealTimeCallService
 from src.agents.infra.open_db_connections_helper import open_store
 from src.agents.infra.open_db_connections_helper import open_checkpointer
@@ -23,9 +25,8 @@ from src.types.dtos.send_message_service_request import SendMessageRequest
 from src.types.dtos.create_conversation_request import CreateConversationRequest, UpdateConversationTitleRequest
 from src.types.dtos.agent_catalog import AgentCatalog
 from src.services.runners.postgres.conversation_history import list_conversations, list_messages
-from src.services.runners.langchain.checkpointer_history import list_messages_by_thread_id
+from src.services.runners.langchain.checkpointer_history import CheckpointNotFoundError, list_messages_by_thread_id
 from src.persistence.db.relational.agent_repository import AgentRepository
-# from src.persistence.db.relational.conversation_repository import PostgresConversationRepository
 from src.types.dtos.conversation_history import ConversationPage, MessagePage
 from src.services.update_conversation_title_service import UpdateConversationTitleService
 from src.persistence.cache.container import cache_container
@@ -33,6 +34,8 @@ from src.constants import IDEALIZADOR_ACCESS_KEY_ENV
 from src.types.dtos.idealizador_access import IdealizadorAccessRequest
 from src.adapters.vector_store import QdrantVectorStoreContainer
 from src.adapters.drivens.embeddings import NvidiaEmbeddings as NvidiaEmbeddingsAdapter #OpenAiEmbeddings
+
+# from src.persistence.db.relational.conversation_repository import PostgresConversationRepository
 
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -147,13 +150,26 @@ async def conversation_messages_by_thread_id(
 ):
     try:
         result = await run_in_threadpool(list_messages_by_thread_id, request, thread_id, checkpoint_id)
-        return ApiResponse(data=result) # O código 200 não fica explícito?
-    except ValueError:
+        presentation = present_thread_history(result)
+        return ApiResponse(data=presentation)
+    except CheckpointNotFoundError as exc:
         raise AppError(
-            code="THREAD_NOT_FOUND",
-            message="thread inexistente.",
+            code="CHECKPOINT_NOT_FOUND",
+            message="Checkpoint não encontrado.",
             status_code=404,
-        )
+        ) from exc
+    except ValidationError as exc:
+        raise AppError(
+            code="INVALID_CHECKPOINT_CONTENT",
+            message="Não foi possível interpretar uma mensagem do checkpoint.",
+            status_code=500,
+        ) from exc
+    except Exception as exc:
+        raise AppError(
+            code="INTERNAL_SERVER_ERROR",
+            message="Não foi possível recuperar o histórico da thread.",
+            status_code=500,
+        ) from exc
 
 @app.get("/conversations/{conversation_id}/messages", response_model=ApiResponse[MessagePage])
 async def messages(
