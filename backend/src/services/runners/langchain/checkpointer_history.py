@@ -48,21 +48,20 @@ def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: 
         LOG.info(f"No checkpoint found for {thread_id}")
         raise CheckpointNotFoundError(f"No checkpoint found for thread_id {thread_id}")
 
-    # print("checkpoint tuple: ", checkpoint_tuple)
-
     try:
-        messages: list[CheckpointMessageDto] = checkpoint_tuple["channel_values"].get("messages", [])
+        checkpoint_messages = checkpoint_tuple.checkpoint["channel_values"].get("messages", [])
+        messages: list[CheckpointMessageDto] = [m.model_dump() for m in checkpoint_messages]
         return messages
     except ValidationError as e:
         LOG.error(e)
         raise e
 
-    # return None
 
 
 
 
 
 
-    return messages
+
+
 

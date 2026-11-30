@@ -31,7 +31,9 @@ def present_thread_history(checkpoint_messages: list[CheckpointMessageDto]) -> l
             filtered_messages.append(m)
         if m['type'] == 'tool':
             try:
-                m['content'] = content_adapter.validate_json(content)
+                if m['name'] == "web_search":
+                    m['content'] = content_adapter.validate_json(content)
+
                 filtered_messages.append(m)
             except ValidationError as e:
                 LOG.error(e)
@@ -39,7 +41,5 @@ def present_thread_history(checkpoint_messages: list[CheckpointMessageDto]) -> l
 
         if 'tool_call_id' in m:
             print(m['tool_call_id'], end="\n\n")
-
-        # filtered_messages.append(m)
 
     return filtered_messages

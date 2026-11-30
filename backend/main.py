@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -40,6 +41,8 @@ from src.adapters.drivens.embeddings import NvidiaEmbeddings as NvidiaEmbeddings
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
+
+LOG = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -153,18 +156,21 @@ async def conversation_messages_by_thread_id(
         presentation = present_thread_history(result)
         return ApiResponse(data=presentation)
     except CheckpointNotFoundError as exc:
+        LOG.error(exc)
         raise AppError(
             code="CHECKPOINT_NOT_FOUND",
             message="Checkpoint não encontrado.",
             status_code=404,
         ) from exc
     except ValidationError as exc:
+        LOG.error(exc)
         raise AppError(
             code="INVALID_CHECKPOINT_CONTENT",
             message="Não foi possível interpretar uma mensagem do checkpoint.",
             status_code=500,
         ) from exc
     except Exception as exc:
+        LOG.error(exc)
         raise AppError(
             code="INTERNAL_SERVER_ERROR",
             message="Não foi possível recuperar o histórico da thread.",

@@ -145,7 +145,10 @@ class WebSearchHandler(AgentMiddleware):
                 print("Content: ", web_results, end="\n\n")
 
                 return ToolMessage(
-                    content=json.dumps(web_results, ensure_ascii=True), tool_call_id=request.tool_call["id"])
+                    content=json.dumps(web_results, ensure_ascii=True),
+                    tool_call_id=request.tool_call["id"],
+                    name=request.tool_call["name"],
+                )
             except ValidationError:
                 return result
 
