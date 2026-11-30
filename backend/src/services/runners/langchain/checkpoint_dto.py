@@ -19,9 +19,9 @@ class CheckpointMessageDto(TypedDict):
 
 class ContentWrapper(TypedDict):
     query: str
-    results: list[Result]
+    results: list[ToolResult]
 
-class Result(TypedDict):
+class ToolResult(TypedDict):
     url: str
     title: str
     search_result: Annotated[str, Field(validation_alias="content")]

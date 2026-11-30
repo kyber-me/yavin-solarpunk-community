@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 from fastapi import Request
 from pydantic import ValidationError
@@ -28,9 +29,9 @@ class CheckpointNotFoundError(Exception):
 # capaz de iniciar uma NOVA conversa com aquela mesmo `thread_id`. A princípio uma nova conversa indica
 # esta retomada mas não há critério suficiente para justificar ainda a criação de uma nova conversa.
 # Poderá haver um TTL de conversa e um TTL de thread. Conversas são definitivamente encerradas e threads
-# são sumarizadas/ alteradas. Poderão ser reutilizadas mas não terão toda a informação disponível da
+# são sumarizadas/ alteradas. Poderão ser reutilizadas, mas não terão toda a informação disponível da
 # thread original.
-def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: str | None = None) -> list[CheckpointMessageDto] | None:
+def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: str | None = None) -> dict[str, Any]:
     checkpointer: PostgresSaver = request.app.state.checkpointer
     config = {
         "configurable": {
@@ -50,7 +51,11 @@ def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: 
 
     try:
         checkpoint_messages = checkpoint_tuple.checkpoint["channel_values"].get("messages", [])
-        messages: list[CheckpointMessageDto] = [m.model_dump() for m in checkpoint_messages]
+        # messages: list[CheckpointMessageDto] = [m.model_dump(exclude=["additional_kwargs", "response_metadata", "usage_metadata"]) for m in checkpoint_messages]
+        messages: dict[str, Any] = [
+            m.model_dump(exclude=["additional_kwargs", "response_metadata", "usage_metadata"]) for m in
+            checkpoint_messages]
+
         return messages
     except ValidationError as e:
         LOG.error(e)
