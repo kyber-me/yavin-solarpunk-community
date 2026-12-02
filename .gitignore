@@ -75,5 +75,10 @@ logs/
 .DS_Store
 
 # Local development graphs, caches, transcripts and notes
-/dev/graphs/
+/dev/graphs/*
+!/dev/graphs/README.md
+!/dev/graphs/integration/
+/dev/graphs/integration/*
+!/dev/graphs/integration/http-contracts.json
+!/dev/graphs/integration/build_graph.py
 /dev/local/

@@ -1,0 +1,28 @@
+[
+  {
+    "method": "POST",
+    "route": "/conversation/message",
+    "frontend": {
+      "file": "frontend/src/features/chat/chatApi.ts",
+      "symbol": "sendMessage",
+      "evidence": ["request('/conversation/message',", "method: 'POST'"]
+    },
+    "backend": {
+      "file": "backend/main.py",
+      "symbol": "chat"
+    }
+  },
+  {
+    "method": "GET",
+    "route": "/conversations/{conversation_id}/messages",
+    "frontend": {
+      "file": "frontend/src/features/chat/chatApi.ts",
+      "symbol": "listMessages",
+      "evidence": ["readPages(`/conversations/${encodeURIComponent(conversationId)}/messages`"]
+    },
+    "backend": {
+      "file": "backend/main.py",
+      "symbol": "messages"
+    }
+  }
+]
