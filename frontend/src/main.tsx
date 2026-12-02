@@ -8,6 +8,7 @@ import { useArrivalSound } from './arrivalSound';
 import { ManifestoPage } from './components/ManifestoPage';
 import { AdminPage } from './components/AdminPage';
 import { UnderConstructionPage } from './components/UnderConstructionPage';
+import laboratoryIllustration from './assets/laboratorio-semeadura.png';
 import { IdealizadorLoginPage } from './components/IdealizadorLoginPage';
 import { hasIdealizadorAccess } from './idealizadorAccess';
 import './styles.css';
@@ -81,6 +82,12 @@ function Workspace({ active }: { active: boolean }) {
         headingId={laboratoryHeadingId}
         headingRef={laboratoryHeading}
         hidden={!inLaboratory}
+        illustration={{
+          src: laboratoryIllustration,
+          alt: 'Uma pessoa e um robô agrícola semeiam juntos.',
+          width: 1312,
+          height: 1199,
+        }}
         backLink={{ href: '#/mapa', label: 'Voltar ao território' }}
       />
       <div id="conversation-surface" className="conversation-surface" hidden={inLaboratory || !chatOpen}>

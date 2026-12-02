@@ -41,8 +41,11 @@ npm run build
 - Controle **Conversar** no mapa normal ou expandido abre um drawer recolhível.
   No desktop ele fica ao lado do mapa; no tablet é uma camada lateral e no celular
   uma camada inferior. Fechar ou Escape recolhe o chat antes de recolher o mapa.
-- Laboratório exibe “Em construção” e oferece retorno ao Território.
-  O painel de conversas fica no mapa.
+- Laboratório exibe “Em construção”, uma ilustração de semeadura e um link de
+  retorno ao Território. O painel de conversas fica no mapa. A [arte aprovada](src/assets/laboratorio-semeadura.png)
+  foi criada com ImageGen a partir da chegada e do manifesto como referências
+  visuais. Uma pessoa e um robô agrícola semeiam juntos em uma cena 3D com
+  vegetação tropical, luz quente e fundo transparente.
 - Conteúdo de referência identificado como tal, sem métricas, atividades ou agentes
   fictícios para preencher a interface.
 
