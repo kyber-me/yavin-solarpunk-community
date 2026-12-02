@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { createConversation, listAgents, type AgentOption, type ConversationMetadata } from '../chatApi';
+import { createConversation, listAgents, type AgentOption, type ConversationMetadata } from './chatApi';
 
 type Props = {
   preferSilas: boolean;

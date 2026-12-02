@@ -129,16 +129,47 @@ nomes acessíveis para controles e respeito a movimento reduzido. A página inic
 rola em telas menores; o histórico do chat tem rolagem independente. O compositor
 se adapta também à altura reduzida da janela.
 
+## Componentização
+
+- **Responsabilidade.** Extraia um componente quando ele tiver uma função clara na
+  interface. O mapa cuida da cena e dos controles espaciais, o painel de conversas
+  cuida do diretório, do histórico e do compositor, e o atelier coordena a navegação
+  entre eles. [Thinking in React](https://react.dev/learn/thinking-in-react)
+- **Escopo do estado.** Mantenha o estado perto de quem o usa. Eleve-o ao ancestral
+  comum mais próximo quando vários componentes precisarem se coordenar. Pan e zoom
+  ficam no mapa. A abertura do chat fica no atelier, que coordena o botão, a
+  visibilidade do painel e o foco. A conversa ativa e os rascunhos ficam no painel,
+  que permanece montado ao alternar entre mapa e laboratório.
+  [Sharing State Between Components](https://react.dev/learn/sharing-state-between-components)
+- **Reúso.** Compartilhe código quando houver usos concretos com o mesmo comportamento.
+  A visita pública e o atelier usam `MapView` para a mesma cena e os mesmos gestos,
+  com controles de conversa disponíveis no atelier.
+  [Thinking in React](https://react.dev/learn/thinking-in-react)
+- **Desempenho.** Quando a motivação for reduzir re-renderizações, meça a interação
+  antes de decidir onde intervir. Uma divisão em componentes, por si só, não
+  impede que descendentes renderizem quando o estado do ancestral muda.
+  [Render and Commit](https://react.dev/learn/render-and-commit) ·
+  [React Profiler](https://react.dev/reference/react/Profiler)
+
+Agrupe em `src/features/<funcionalidade>/` os componentes, hooks e estilos que
+pertencem à mesma funcionalidade. Use um arquivo por componente e crie uma
+subpasta quando ele tiver arquivos próprios que precisem ficar juntos. As telas
+compõem a funcionalidade pelo componente de entrada, como `MapView`. Componentes
+usados por funcionalidades distintas ficam em `src/components/`. Por exemplo,
+`WorkshopReference` atende ao editorial do mapa e à bancada.
+
 ## Organização e referências
 
 - `src/main.tsx`: estrutura e navegação.
-- `src/components/MapView.tsx`: entrada editorial e mapa.
-- `src/components/ConversationPanel.tsx`: diretório, mensagens e integração.
+- [`src/features/map/`](src/features/map): `MapView`, bloco editorial, controles,
+  câmera e gestos em `useMapPan` e estilos do mapa. Em `main.tsx`, `map.css` é
+  importado após `styles.css` para preservar a ordem da cascata.
+- [`src/features/chat/`](src/features/chat): `ConversationPanel` reúne o diretório
+  e as mensagens. `CreateConversationForm` cuida da criação, `conversations.ts`
+  contém os tipos de apresentação e remove a chave local legada, e `chatApi.ts`
+  reúne os contratos e a leitura paginada do servidor.
 - `src/components/WorkshopReference.tsx`: imagem de referência e legenda.
-- `src/conversations.ts`: tipos de apresentação e remoção da chave local legada.
-- `src/chatApi.ts`: contratos e leitura paginada das conversas/mensagens no servidor.
-- `src/useMapPan.ts`: câmera e gestos do mapa.
-- `src/styles.css` e `src/map.css`: tokens, componentes e composição responsiva.
+- `src/styles.css`: tokens e estilos compartilhados.
 - [Origem dos assets](src/assets/README.md).
 - [Registro e capturas do redesign](sketches/redesign-oficina-v2.md).
 

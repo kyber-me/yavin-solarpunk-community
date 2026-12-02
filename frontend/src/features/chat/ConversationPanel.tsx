@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { discardLocalHistory, type Conversation, type Mode } from '../conversations';
+import { discardLocalHistory, type Conversation, type Mode } from './conversations';
 
-import silasAvatar from '../assets/silas-avatar.png';
+import silasAvatar from '../../assets/silas-avatar.png';
+import { ConversationComposer } from './ConversationComposer';
+import { ConversationHistory } from './ConversationHistory';
 import { CreateConversationForm } from './CreateConversationForm';
-import { ChatApiError, sendMessage, listConversations, listMessages, updateConversationTitle, SENDER_ID, type PersistedMessage, type AgentOption, type ConversationMetadata } from '../chatApi';
+import { ChatApiError, sendMessage, listConversations, listMessages, updateConversationTitle, SENDER_ID, type PersistedMessage, type AgentOption, type ConversationMetadata } from './chatApi';
 
-function Icon({ name }: { name: 'plus' | 'send' | 'chat' | 'group' | 'arrow' }) {
+function Icon({ name }: { name: 'plus' | 'chat' | 'group' | 'arrow' }) {
   const paths: Record<typeof name, ReactNode> = {
     plus: <path d="M12 5v14M5 12h14" />,
-    send: <><path d="m4 11 8-8 8 8M12 3v18" /></>,
     chat: <path d="M20 11.5a8 8 0 0 1-8 8H5l-3 3v-11a9 9 0 0 1 18 0Z" />,
     group: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-5" /></>,
     arrow: <path d="m8 5 7 7-7 7" />,
@@ -21,8 +22,6 @@ function AgentPortrait({ name, className = '' }: { name: string; className?: str
     ? <img className={`silas-portrait ${className}`} src={silasAvatar} alt={`Retrato de ${name}`} width={38} height={38} />
     : <span className={`agent-monogram ${className}`} aria-label={name}>{name.slice(0, 1).toLocaleUpperCase()}</span>;
 }
-
-const time = (date: string) => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(date));
 
 export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest = 0 }: { drawer?: boolean; onCollapse?: () => void; silasChatRequest?: number }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -225,26 +224,39 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
         {titleError && <p className="form-error" role="alert">{titleError}</p>}
       </form>}
       {mode === 'meeting' && <ul className="participant-list" aria-label="Agentes participantes">{active.participants.map(name => <li key={name}>{name}</li>)}</ul>}
-      <div className="message-history" ref={history} role="log" aria-label={`Mensagens de ${active.title}`} aria-live="polite" tabIndex={0}>
-        {historyLoadingId === active.id ? <p role="status">Carregando mensagens do servidor…</p> : historyError?.id === active.id ? <div role="alert"><p>{historyError.message}</p><button className="text-button" onClick={() => setHistoryAttempt(value => value + 1)}>Tentar novamente</button></div> : !active.messages.length ? <div className="thread-empty">
-          <span className="empty-illustration" aria-hidden="true">{mode === 'meeting' ? <Icon name="group" /> : <AgentPortrait name={agentName} />}</span>
-          <span className="eyebrow">{mode === 'meeting' ? 'PERSPECTIVAS EM COMUM' : 'UM PRIMEIRO ENCONTRO'}</span>
-          <h3>{readOnly ? 'Registro preservado.' : mode === 'meeting' ? 'Uma mesa aberta.' : 'O que vamos descobrir?'}</h3>
-          <p>{mode === 'meeting' ? 'Apresente uma questão para os agentes desta reunião. Cada perspectiva terá espaço no mesmo histórico.' : readOnly ? 'Você pode consultar este registro e iniciar uma conversa pelo catálogo.' : `Traga uma pergunta, uma ideia ainda solta ou algo que você gostaria de investigar com ${agentName}.`}</p>
-          <button disabled={readOnly || sending} className="suggestion" onClick={() => { updateActive(item => ({ ...item, draft: mode === 'meeting' ? 'Que perspectivas podemos reunir para investigar energia em Yavin?' : `${agentName}, por onde podemos começar a investigar energia em Yavin?` })); composer.current?.focus(); }}>Começar por energia<Icon name="arrow" /></button>
-        </div> : <><div className="history-divider">{new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' }).format(new Date(active.createdAt))}</div>{active.messages.map(message => <article key={message.id} className={`message message-${message.kind ?? (message.author === 'Você' ? 'user' : message.author === 'Silas' ? 'agent' : 'system')}`}><header><span>{message.author}</span><time dateTime={message.createdAt}>{time(message.createdAt)}</time></header><p>{message.content}</p></article>)}<p className="pending-note">{mode === 'meeting' ? 'Reuniões ainda indisponíveis.' : 'Histórico recuperado do servidor.'}</p></>}
-      </div>
+      <ConversationHistory
+        conversation={active}
+        historyRef={history}
+        loading={historyLoadingId === active.id}
+        error={historyError?.id === active.id ? historyError.message : undefined}
+        onRetry={() => setHistoryAttempt(value => value + 1)}
+        emptyState={(
+          <div className="thread-empty">
+            <span className="empty-illustration" aria-hidden="true">{mode === 'meeting' ? <Icon name="group" /> : <AgentPortrait name={agentName} />}</span>
+            <span className="eyebrow">{mode === 'meeting' ? 'PERSPECTIVAS EM COMUM' : 'UM PRIMEIRO ENCONTRO'}</span>
+            <h3>{readOnly ? 'Registro preservado.' : mode === 'meeting' ? 'Uma mesa aberta.' : 'O que vamos descobrir?'}</h3>
+            <p>{mode === 'meeting' ? 'Apresente uma questão para os agentes desta reunião. Cada perspectiva terá espaço no mesmo histórico.' : readOnly ? 'Você pode consultar este registro e iniciar uma conversa pelo catálogo.' : `Traga uma pergunta, uma ideia ainda solta ou algo que você gostaria de investigar com ${agentName}.`}</p>
+            <button disabled={readOnly || sending} className="suggestion" onClick={() => { updateActive(item => ({ ...item, draft: mode === 'meeting' ? 'Que perspectivas podemos reunir para investigar energia em Yavin?' : `${agentName}, por onde podemos começar a investigar energia em Yavin?` })); composer.current?.focus(); }}>Começar por energia<Icon name="arrow" /></button>
+          </div>
+        )}
+        historyNote={mode === 'meeting' ? 'Reuniões ainda indisponíveis.' : 'Histórico recuperado do servidor.'}
+      />
       {mode === 'conversation' && <div className="conversation-notice">
         {readOnly ? <><p>{active.unavailableReason ?? 'Histórico indisponível para envio no momento.'}</p>
           <button type="button" className="text-button" onClick={startCreating}>Iniciar conversa com um agente</button></>
           : null}
       </div>}
       {sendError?.id === active.id && !readOnly && <p className="form-error send-error" role="alert">{sendError.message} Confira o histórico antes de reenviar.</p>}
-      <form className="composer" onSubmit={send}>
-        <label className="sr-only" htmlFor="message">{mode === 'meeting' ? 'Mensagem para a reunião' : `Mensagem para ${agentName}`}</label>
-        <div className="composer-box"><textarea id="message" ref={composer} rows={3} maxLength={12000} disabled={sending || readOnly} placeholder={mode === 'meeting' ? 'Traga uma questão para a mesa…' : readOnly ? 'Registro disponível para consulta' : `Escreva para ${agentName}…`} value={active.draft} onChange={event => updateActive(item => ({ ...item, draft: event.target.value }))} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} /><div className="composer-actions"><span>Enter para enviar · Shift + Enter para nova linha</span><button className="send-button" type="submit" disabled={sending || readOnly || !active.draft.trim()} aria-label="Enviar mensagem"><Icon name="send" /></button></div></div>
-        <p className="connection-note"><span className="tiny-dot" />{mode === 'meeting' ? 'Reunião local · agentes ainda não conectados' : readOnly ? 'Envio indisponível' : sending ? 'Aguardando resposta…' : `Mensagens para ${agentName} pela API local`}</p>
-      </form>
+      <ConversationComposer
+        draft={active.draft}
+        mode={mode}
+        agentName={agentName}
+        sending={sending}
+        readOnly={readOnly}
+        textareaRef={composer}
+        onDraftChange={draft => updateActive(item => ({ ...item, draft }))}
+        onSubmit={send}
+      />
     </> : <div className="no-meeting"><Icon name="group" /><h2>{mode === 'meeting' ? 'Mais vozes, uma investigação.' : 'Uma pergunta pode ser o começo.'}</h2><p>{mode === 'meeting' ? 'As reuniões estarão disponíveis após a implementação da persistência.' : 'Escolha um agente disponível para abrir sua bancada de conversa.'}</p><button className="primary-button" disabled={mode === 'meeting' || listLoading} onClick={startCreating}><Icon name="plus" />{mode === 'meeting' ? 'Reuniões em breve' : 'Iniciar conversa'}</button><small>{mode === 'meeting' ? 'Reuniões ficarão disponíveis quando houver persistência no servidor.' : 'A conversa é criada no servidor antes do envio de mensagens.'}</small></div>}
     </div>
     <span className="sr-only" role="status">{announcement}</span>

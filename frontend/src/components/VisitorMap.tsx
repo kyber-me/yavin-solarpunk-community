@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { MapView } from './MapView';
+import { MapView } from '../features/map/MapView';
 import { SoundControl } from './SoundControl';
 import type { ArrivalSound } from '../arrivalSound';
 import '../visitor.css';

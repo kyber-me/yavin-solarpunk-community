@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import silasMapArtwork from '../assets/silas-mapa.png';
-import laboratoryArtwork from '../assets/laboratorio.png';
-import { useMapPan } from '../useMapPan';
-import { WorkshopReference } from './WorkshopReference';
+import silasMapArtwork from '../../assets/silas-mapa.png';
+import laboratoryArtwork from '../../assets/laboratorio.png';
+import { useMapPan } from './useMapPan';
+import { MapControls } from './MapControls';
+import { MapEditorial } from './MapEditorial';
 
 export function MapView({ hidden, headingRef, expanded, onToggleExpanded, chatOpen, onToggleChat, chatButtonRef, onOpenSilasChat, visitor = false }: {
   visitor?: boolean;
@@ -38,14 +39,11 @@ export function MapView({ hidden, headingRef, expanded, onToggleExpanded, chatOp
       onToggleExpanded();
     }
   }}>
-    {!visitor && <section className="arrival" hidden={expanded} aria-label="Oficina de futuros possíveis">
-      <div className="arrival-copy">
-        <span className="eyebrow">LABORATÓRIO DE INVESTIGAÇÃO · SOLARPUNK</span>
-        <h1 id="map-title" ref={!expanded ? headingRef : undefined} tabIndex={-1}>O futuro se<br />faz <span className="together">junto<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q145-4 296 6M24 15Q146 3 273 11" /></svg></span><span className="headline-period">.</span></h1>
-        <div className="arrival-bottom"><p>Uma comunidade começa com perguntas.<br />Aqui, pessoas e agentes investigam<br className="desktop-break" /> o que podemos construir.</p><a className="action-link" href="#/laboratorio">Abrir a bancada<span aria-hidden="true">↗</span></a></div>
-      </div>
-      <WorkshopReference />
-    </section>}
+    {!visitor && <MapEditorial
+      hidden={expanded}
+      headingRef={expanded ? undefined : headingRef}
+      showBenchLink={!chatOpen}
+    />}
     <section className="territory-bench" aria-label="Território e primeira investigação">
     <div className="territory-module">
     <header className="module-heading"><h2 id={territoryId} ref={expanded ? headingRef : undefined} tabIndex={-1}><span aria-hidden="true">⌖</span> Território em formação</h2><span>UMA ESTAÇÃO. MUITAS POSSIBILIDADES.</span>
@@ -89,13 +87,14 @@ export function MapView({ hidden, headingRef, expanded, onToggleExpanded, chatOp
         </section>
       </div>
       {pressed && <span className="map-grab-feedback" style={{ left: grabPoint.x, top: grabPoint.y }} aria-hidden="true" />}
-      <div className="map-controls" role="group" aria-label="Controles do mapa">
-        <button type="button" onClick={zoomIn} aria-label="Aproximar mapa" title="Aproximar mapa" disabled={zoom >= maxZoom}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
-        <button type="button" onClick={zoomOut} aria-label="Afastar mapa" title="Afastar mapa" disabled={zoom <= minZoom}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 12h14" /></svg></button>
-        <button type="button" onClick={reset} aria-label="Centralizar mapa" title="Centralizar mapa" disabled={pan.x === 0 && pan.y === 0}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6" /><path d="M12 2v5m0 10v5M2 12h5m10 0h5" /></svg>
-        </button>
-      </div>
+      <MapControls
+        canZoomIn={zoom < maxZoom}
+        canZoomOut={zoom > minZoom}
+        canCenter={pan.x !== 0 || pan.y !== 0}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
+        onCenter={reset}
+      />
     </div>
     <footer className="map-footer"><span>Arraste para explorar · role para aproximar</span><span>{Math.round(zoom * 100)}%</span></footer>
     </div>

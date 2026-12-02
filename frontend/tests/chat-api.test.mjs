@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createConversation, listAgents, sendMessage, listConversations, listMessages, updateConversationTitle, ChatApiError } from '../src/chatApi.ts';
-import { discardLocalHistory } from '../src/conversations.ts';
+import { createConversation, listAgents, sendMessage, listConversations, listMessages, updateConversationTitle, ChatApiError } from '../src/features/chat/chatApi.ts';
+import { discardLocalHistory } from '../src/features/chat/conversations.ts';
 
 const info = { conversation_id: 'Conv_server', participant_id: 'opaque-agent', created_at: '2026-11-07T12:00:00Z', title: 'Conversa com Íris' };
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });

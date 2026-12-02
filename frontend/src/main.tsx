@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ConversationPanel } from './components/ConversationPanel';
-import { MapView } from './components/MapView';
+import { ConversationPanel } from './features/chat/ConversationPanel';
+import { MapView } from './features/map/MapView';
 import { WorkshopReference } from './components/WorkshopReference';
 import { Arrival } from './components/Arrival';
 import { VisitorMap } from './components/VisitorMap';
@@ -11,7 +11,7 @@ import { AdminPage } from './components/AdminPage';
 import { IdealizadorLoginPage } from './components/IdealizadorLoginPage';
 import { hasIdealizadorAccess } from './idealizadorAccess';
 import './styles.css';
-import './map.css';
+import './features/map/map.css';
 
 function subscribeToRoute(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
