@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
 import manifesto from '../../../backend/src/agents/base_knowledge/library/SOLARPUNK_MANIFESTO.md?raw';
-// import conceptsUrl from '../../../backend/src/agents/base_knowledge/manifestos/conceitos-fundamentais.md?url';
 import type { ArrivalSound } from '../arrivalSound';
 import { SoundControl } from './SoundControl';
 import '../manifesto.css';
@@ -13,9 +12,8 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith('*') && part.endsWith('*')) return <em key={index}>{inline(part.slice(1, -1))}</em>;
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (link) {
-      const concepts = link[2] === './conceitos-fundamentais.md';
-      const href = concepts ? conceptsUrl : /^https?:\/\//.test(link[2]) ? link[2] : undefined;
-      return <a key={index} href={href} download={concepts ? 'conceitos-fundamentais.md' : undefined}>{inline(link[1])}</a>;
+      const href = /^https?:\/\//.test(link[2]) ? link[2] : undefined;
+      return <a key={index} href={href}>{inline(link[1])}</a>;
     }
     return <Fragment key={index}>{part}</Fragment>;
   });
