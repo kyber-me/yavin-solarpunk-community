@@ -11,3 +11,7 @@
 - Em viewport de 375 × 812, a página provisória ficou visível, com o chat oculto e sem rolagem horizontal.
 
 A jornada desde a chegada e o acesso do Idealizador ficaram fora da cobertura.
+
+## Após extrair o componente reutilizável
+
+No mesmo ponto de entrada, confirmei que o Laboratório continua exibindo “Em construção” e recebe foco no título ao abrir. O chat ficou oculto e **Voltar ao território** devolveu o foco ao título do mapa. Em 375 × 812, o cartão ficou dentro da área visível, sem rolagem horizontal.

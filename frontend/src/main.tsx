@@ -7,6 +7,7 @@ import { VisitorMap } from './components/VisitorMap';
 import { useArrivalSound } from './arrivalSound';
 import { ManifestoPage } from './components/ManifestoPage';
 import { AdminPage } from './components/AdminPage';
+import { UnderConstructionPage } from './components/UnderConstructionPage';
 import { IdealizadorLoginPage } from './components/IdealizadorLoginPage';
 import { hasIdealizadorAccess } from './idealizadorAccess';
 import './styles.css';
@@ -16,6 +17,7 @@ function subscribeToRoute(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
   return () => window.removeEventListener('hashchange', onChange);
 }
+const laboratoryHeadingId = 'laboratory-title';
 const getRoute = () => window.location.hash === '#/laboratorio' ? 'laboratory' : 'map';
 
 function Workspace({ active }: { active: boolean }) {
@@ -51,7 +53,7 @@ function Workspace({ active }: { active: boolean }) {
   }, [chatOpen, inLaboratory, silasChatRequest, active]);
 
   return <div className={`app-shell ${!inLaboratory && mapExpanded ? 'map-expanded' : ''}`}>
-    <a className="skip-link" href={inLaboratory ? '#laboratory-title' : '#map-title'} onClick={event => {
+    <a className="skip-link" href={inLaboratory ? `#${laboratoryHeadingId}` : '#map-title'} onClick={event => {
       event.preventDefault();
       (inLaboratory ? laboratoryHeading.current : mapHeading.current)?.focus();
     }}>Ir para o conteúdo</a>
@@ -74,13 +76,13 @@ function Workspace({ active }: { active: boolean }) {
       }
     }}>
       <MapView hidden={inLaboratory} headingRef={mapHeading} expanded={mapExpanded} onToggleExpanded={() => setMapExpanded(value => !value)} chatOpen={chatOpen} onToggleChat={() => setChatOpen(value => !value)} chatButtonRef={chatButton} onOpenSilasChat={() => { setChatOpen(true); setSilasChatRequest(value => value + 1); }} />
-      <main className="laboratory-placeholder" hidden={!inLaboratory} aria-labelledby="laboratory-title">
-        <div>
-          <h1 id="laboratory-title" ref={laboratoryHeading} tabIndex={-1}>Laboratório</h1>
-          <p>Em construção.</p>
-          <a className="back-to-map" href="#/mapa">← Voltar ao território</a>
-        </div>
-      </main>
+      <UnderConstructionPage
+        title="Laboratório"
+        headingId={laboratoryHeadingId}
+        headingRef={laboratoryHeading}
+        hidden={!inLaboratory}
+        backLink={{ href: '#/mapa', label: 'Voltar ao território' }}
+      />
       <div id="conversation-surface" className="conversation-surface" hidden={inLaboratory || !chatOpen}>
         <ConversationPanel silasChatRequest={silasChatRequest} drawer onCollapse={() => setChatOpen(false)} />
       </div>

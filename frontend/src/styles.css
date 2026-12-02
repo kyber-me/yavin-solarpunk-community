@@ -65,11 +65,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .workshop-reference figcaption>span:first-child { font: 700 24px/.95 var(--display); letter-spacing: .02em; }
 .workshop-reference figcaption>span:last-child { font-size: 9px; color: #e2e7db; }
 
-.laboratory-workspace { display: grid; place-items: center; padding: clamp(24px, 6vw, 80px); }
-.laboratory-placeholder { width: min(100%, 480px); padding: clamp(24px, 5vw, 48px); border: 1px solid var(--ink); border-top: 5px solid var(--copper); background: var(--paper); box-shadow: 5px 5px 0 #25282222; }
-.laboratory-placeholder h1 { margin: 0; font: 700 clamp(42px, 7vw, 68px)/1 var(--display); }
-.laboratory-placeholder p { margin: 12px 0 20px; color: var(--muted); }
-.back-to-map { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); text-decoration: underline; text-underline-offset: 3px; }
+.laboratory-workspace { display: grid; }
 .conversation-panel { min-height: 0; display: grid; grid-template-columns: 205px minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); margin: 20px; border: 1px solid var(--ink); border-top: 5px solid var(--copper); background: var(--paper); box-shadow: 5px 5px 0 #25282222; }
 .panel-header { grid-column: 1/-1; background: var(--panel); color: var(--paper); padding: 20px 26px; }
 .panel-eyebrow { font: 9px var(--mono); display: flex; align-items: center; gap: 8px; color: var(--muted-dark); }

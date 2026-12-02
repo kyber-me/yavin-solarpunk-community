@@ -1,0 +1,35 @@
+.under-construction-page {
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 6vw, 80px);
+}
+
+.under-construction-card {
+  width: min(100%, 480px);
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid var(--ink);
+  border-top: 5px solid var(--copper);
+  background: var(--paper);
+  box-shadow: 5px 5px 0 #25282222;
+}
+
+.under-construction-card h1 {
+  margin: 0;
+  font: 700 clamp(42px, 7vw, 68px)/1 var(--display);
+}
+
+.under-construction-card p {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.under-construction-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .25em;
+  min-height: 44px;
+  margin-top: 20px;
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
