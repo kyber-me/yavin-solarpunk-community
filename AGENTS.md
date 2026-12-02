@@ -41,59 +41,31 @@ pendentes ainda exigem autorização específica.
 
 **Natureza:** orientação operacional de desenvolvimento.
 Leia [`dev/retomada-2026-11-09.md`](dev/retomada-2026-11-09.md) antes de propor
-trabalho. O repositório está novamente na branch `main`, após a integração da
-branch de retomada. O acesso provisório à área do Idealizador foi implementado,
-revisado tecnicamente e registrado; a revisão humana continua pendente.
+trabalho. O acesso provisório do Idealizador foi integrado à `main` e aprovado
+na revisão técnica. A revisão humana continua pendente. O acesso é um mock
+client-side, sem sessão ou autorização server-side.
 
-Commits recentes relevantes:
-
-- `7c7c623` — acesso provisório à área do Idealizador, login backend/frontend,
-  guarda do painel Harness e documentação;
-- `88f7ef6` — correção dos imports relacionais após a reorganização da persistência;
-- `cc58717` — merge da branch de retomada em `main`.
-
-O valor de `IDEALIZADOR_ACCESS_KEY` permanece somente em `backend/.env`, que não
-é versionado. Não reproduzir o valor em documentação, commits ou respostas.
-As quatro alterações de imports foram integradas no commit separado acima.
-
-As próximas ideias de frontend estão apenas na lista local
-[`dev/local/personal_annotations.txt`](dev/local/personal_annotations.txt):
-ícone do Harness no menu lateral, seletor customizado de agentes com foto e nome,
-e histórico detalhado de implementações no painel Harness. O Notion não foi
-atualizado nesta sessão; não tratar essas tarefas como aprovadas para execução.
-
-Não há alteração backend pendente nesta retomada. A autenticação do Idealizador
-continua um mock de desenvolvimento client-side, sem sessão ou autorização
-server-side. Não desativar o harness nem criar `harness.md`: essa ideia foi
-retirada do escopo.
+Mantenha o valor de `IDEALIZADOR_ACCESS_KEY` apenas em `backend/.env`, fora do Git.
+Não o reproduza em documentação, commits ou respostas. As ideias de frontend em
+[`dev/local/personal_annotations.txt`](dev/local/personal_annotations.txt)
+seguem sem aprovação para execução. Não desative o harness nem crie `harness.md`.
 
 ## Registro anterior — 08/11/2026
 
 **Natureza:** orientação operacional de desenvolvimento.
-Leia [o ponto de retomada atual](dev/retomada-2026-11-08.md) e consulte as tarefas
-relevantes do backlog no Notion antes de propor implementação. O registro de 07/11
-é histórico. Backend já está em `backend/`; a prioridade atual é o harness,
-não a orquestração de Silas.
-As quatro skills e seus schemas são protocolos disponíveis, ainda sem execução
-completa de um ciclo contemporâneo do início ao relatório final. Não inventar
-registros faltantes, aprovações ou estados anteriores. Commits não autorizam
-novas alterações do backend nem iniciam serviços.
+O [registro de 08/11](dev/retomada-2026-11-08.md) documenta a priorização do
+harness, a reorganização do backend e as validações do WIP `f66f273`.
+Consulte `git status` antes de agir. Preserve o índice e as alterações do
+Idealizador. Não invente registros, aprovações ou estados anteriores.
+Commits não autorizam novas alterações no backend nem a inicialização de serviços.
 
-**Árvore de trabalho em andamento:** a reorganização local do backend foi
-registrada como WIP em `f66f273`, sem corrigir as divergências conhecidas.
-`compileall` passou, mas `import main` falhou com `ModuleNotFoundError: services`.
-O inventário anterior e os limites de validação estão no
-[ponto de retomada](dev/retomada-2026-11-08.md). Consulte `git status`
-novamente antes de agir; preserve o índice e as alterações do Idealizador.
-
-**Backlog e base documental no Notion:** o
-[backlog](https://app.notion.com/p/b1b5fc362a94481cbe25b45786fc7769) é a fonte
-ativa das tarefas. O repositório não mantém uma cópia local sincronizada. A
+Consulte as tarefas relevantes no
+[backlog](https://app.notion.com/p/b1b5fc362a94481cbe25b45786fc7769) antes de
+propor implementação. Ele é a fonte ativa e não tem cópia local sincronizada. A
 [Base de Conhecimento](https://app.notion.com/p/412778d5150b81d0af8dc57187aa8e52)
-contém cópias conferidas dos cinco documentos de `backend/src/agents/base_knowledge/`;
-os originais continuam no Git. O acesso de Silas ao Notion não foi implementado
-nem autorizado por essa transferência. A seleção para uso pelo agente permanece
-separada da catalogação documental. Ver detalhes e limites no ponto de retomada.
+reúne cópias dos cinco documentos de `backend/src/agents/base_knowledge/`, cujos
+originais estão no Git. A seleção de documentos para Silas exige decisão própria.
+A transferência não implementou nem autorizou acesso de Silas ao Notion.
 
 ## Registro de prioridade — método de desenvolvimento agêntico, 08/11/2026
 
