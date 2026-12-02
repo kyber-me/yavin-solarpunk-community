@@ -4,7 +4,19 @@ Este arquivo consolida o contexto operacional necessário para o Codex ou outra 
 agêntica retomar o desenvolvimento de Yavin. Ele não faz parte da base de conhecimento
 dos agentes da simulação.
 
-## Retomada atual — 30/11/2026
+## Retomada atual — 02/12/2026
+
+**Natureza:** orientação operacional de desenvolvimento.
+Leia o [ponto de retomada de 02/12](dev/retomada-2026-12-02.md) antes de propor
+trabalho. A rodada de componentização do frontend foi encerrada. Mapa e chat
+estão em `frontend/src/features/`. A skill `verificar-frontend-yavin` usa o
+[mapa de funcionalidades](frontend/verification/features/README.md) e o Ego Browser.
+Os grafos do frontend e da integração HTTP estão documentados em
+[`dev/graphs/README.md`](dev/graphs/README.md). As extrações restantes foram
+registradas como propostas no Notion. Confira o Git e os processos locais ao
+retomar. Para trabalho no backend, consulte também o registro de 30/11.
+
+## Registro anterior — 30/11/2026
 
 **Natureza:** orientação operacional de desenvolvimento.
 Leia o [ponto de retomada de 30/11](dev/retomada-2026-11-30.md) antes de propor
