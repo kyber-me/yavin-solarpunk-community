@@ -4,7 +4,6 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
-from src.services.runners.langchain.checkpoint_dto import ToolResult
 from src.services.runners.langchain.checkpoint_dto import ContentWrapper
 from src.services.runners.langchain.checkpoint_dto import CheckpointMessageDto
 
@@ -13,7 +12,6 @@ LOG = logging.getLogger(__name__)
 def present_thread_history(checkpoint_messages: dict[str, Any]) -> list[CheckpointMessageDto]:
     filtered_messages: list[dict[str, Any]] = []
 
-    tool_result_adapter = TypeAdapter(ToolResult)
     content_adapter = TypeAdapter(ContentWrapper)
     tool_calls: dict[str, str] = {}
     for m in checkpoint_messages:
