@@ -51,7 +51,7 @@
 .investigation-note>p { font-size: 12px; line-height: 1.7; margin: 0 0 20px; max-width: 240px; }
 .research-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
 .research-topics span { font: 7px var(--mono); padding: 5px 7px; border: 1px solid #84742d; }
-.note-link { margin-top: auto; display: flex; justify-content: space-between; gap: 10px; align-items: center; border-top: 1px solid #84742d; padding-top: 15px; font-size: 12px; font-weight: 600; color: #1d4439; min-height: 44px; }
+.note-link { margin-top: auto; display: flex; justify-content: space-between; gap: 10px; align-items: center; background: transparent; border: 0; border-top: 1px solid #84742d; padding: 15px 0 0; text-align: left; font-size: 12px; font-weight: 600; color: #1d4439; min-height: 44px; }
 .note-link span { font-size: 25px; line-height: 1; }
 .note-link:hover { text-decoration: underline; }
 .investigation-note>small { font-size: 8px; line-height: 1.7; margin-top: 8px; color: #575027; }

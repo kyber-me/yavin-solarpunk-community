@@ -2,7 +2,6 @@ import { StrictMode, useEffect, useRef, useState, useSyncExternalStore } from 'r
 import { createRoot } from 'react-dom/client';
 import { ConversationPanel } from './features/chat/ConversationPanel';
 import { MapView } from './features/map/MapView';
-import { WorkshopReference } from './components/WorkshopReference';
 import { Arrival } from './components/Arrival';
 import { VisitorMap } from './components/VisitorMap';
 import { useArrivalSound } from './arrivalSound';
@@ -28,13 +27,14 @@ function Workspace({ active }: { active: boolean }) {
   const chatButton = useRef<HTMLButtonElement>(null);
   const previousChatOpen = useRef(false);
   const mapHeading = useRef<HTMLHeadingElement>(null);
+  const laboratoryHeading = useRef<HTMLHeadingElement>(null);
   const previousRoute = useRef(route);
 
   useEffect(() => {
     if (!active) return;
-    document.title = inLaboratory ? 'Bancada de conversa · Yavin' : 'Yavin · Oficina de futuros possíveis';
+    document.title = inLaboratory ? 'Laboratório · Yavin' : 'Yavin · Oficina de futuros possíveis';
     if (previousRoute.current !== route) {
-      if (inLaboratory) document.getElementById('panel-title')?.focus();
+      if (inLaboratory) laboratoryHeading.current?.focus();
       else mapHeading.current?.focus();
     }
     previousRoute.current = route;
@@ -50,10 +50,10 @@ function Workspace({ active }: { active: boolean }) {
     previousChatOpen.current = chatOpen;
   }, [chatOpen, inLaboratory, silasChatRequest, active]);
 
-  return <div className={`app-shell ${inLaboratory ? 'in-laboratory' : mapExpanded ? 'map-expanded' : ''}`}>
-    <a className="skip-link" href={inLaboratory ? '#panel-title' : '#map-title'} onClick={event => {
+  return <div className={`app-shell ${!inLaboratory && mapExpanded ? 'map-expanded' : ''}`}>
+    <a className="skip-link" href={inLaboratory ? '#laboratory-title' : '#map-title'} onClick={event => {
       event.preventDefault();
-      (inLaboratory ? document.getElementById('panel-title') : mapHeading.current)?.focus();
+      (inLaboratory ? laboratoryHeading.current : mapHeading.current)?.focus();
     }}>Ir para o conteúdo</a>
     <header className="workspace-header">
       <a className="wordmark" href="#/mapa" aria-label="Yavin, início"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="7" fill="currentColor" /><path d="M20 0v9m0 22v9M0 20h9m22 0h9M6 6l7 7m14 14 7 7M6 34l7-7M27 13l7-7" stroke="currentColor" strokeWidth="3" /></svg>YAVIN<span className="brand-period">.</span></a>
@@ -74,15 +74,15 @@ function Workspace({ active }: { active: boolean }) {
       }
     }}>
       <MapView hidden={inLaboratory} headingRef={mapHeading} expanded={mapExpanded} onToggleExpanded={() => setMapExpanded(value => !value)} chatOpen={chatOpen} onToggleChat={() => setChatOpen(value => !value)} chatButtonRef={chatButton} onOpenSilasChat={() => { setChatOpen(true); setSilasChatRequest(value => value + 1); }} />
-      <main className="open-workspace" hidden={!inLaboratory} aria-label="Contexto do laboratório">
-        <a className="back-to-map" href="#/mapa">← Voltar ao território</a>
-        <div className="lab-context"><span className="eyebrow">A BANCADA ESTÁ ABERTA</span><h2>Ideias soltas.<br />Futuros<br /><em>em construção.</em></h2><p>Um lugar para pensar junto, fazer perguntas e encontrar o próximo passo.</p></div>
-        <WorkshopReference compact />
-        <div className="lab-focus"><span className="eyebrow">PRIMEIRO CAMPO DE INVESTIGAÇÃO</span><h3>Energia <span aria-hidden="true">↗</span></h3><p>Geração, armazenamento e distribuição. Começamos por uma pergunta pequena.</p></div>
-        <p className="context-footnote">Uma hipótese abre caminhos.<br />Uma decisão precisa de fundamentos.</p>
+      <main className="laboratory-placeholder" hidden={!inLaboratory} aria-labelledby="laboratory-title">
+        <div>
+          <h1 id="laboratory-title" ref={laboratoryHeading} tabIndex={-1}>Laboratório</h1>
+          <p>Em construção.</p>
+          <a className="back-to-map" href="#/mapa">← Voltar ao território</a>
+        </div>
       </main>
-      <div id="conversation-surface" className="conversation-surface" hidden={!inLaboratory && !chatOpen}>
-        <ConversationPanel silasChatRequest={silasChatRequest} drawer={!inLaboratory} onCollapse={!inLaboratory ? () => setChatOpen(false) : undefined} />
+      <div id="conversation-surface" className="conversation-surface" hidden={inLaboratory || !chatOpen}>
+        <ConversationPanel silasChatRequest={silasChatRequest} drawer onCollapse={() => setChatOpen(false)} />
       </div>
     </div>
   </div>;

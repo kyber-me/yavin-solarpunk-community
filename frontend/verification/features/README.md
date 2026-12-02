@@ -17,4 +17,4 @@ Comece por este índice. Abra a entrada correspondente ao comportamento que voc�
 
 ## Funcionalidades
 
-- [Chat no mapa](chat-no-mapa.md) — percurso da chegada ao chat do atelier, abertura, recolhimento, foco e navegação entre mapa e bancada. Inclui a visibilidade de **Abrir a bancada**, o atalho de Silas e o mapa expandido.
+- [Chat no mapa](chat-no-mapa.md) — percurso da chegada ao chat do atelier, abertura, recolhimento, foco e navegação entre Território e Laboratório. Inclui a visibilidade de **Abrir conversas**, o atalho de Silas e o mapa expandido.

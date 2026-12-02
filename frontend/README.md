@@ -33,7 +33,7 @@ npm run build
   de referência original, com arte própria, negritos e itálicos preservados e
   destaque para “Somos solarpunks porque as únicas outras alternativas são a
   negação ou o desespero.” [Registro](sketches/manifesto/README.md).
-- Entrada do atelier editorial, com chamada para abrir a bancada, referência visual da
+- Entrada do atelier editorial, com chamada para abrir as conversas, referência visual da
   oficina solar urbana e primeiro campo de investigação: energia.
 - Mapa interativo em um módulo próprio; edifício e título levam ao laboratório.
 - Cabeçalho e navegação lateral entre `#/mapa` e `#/laboratorio`; no celular,
@@ -41,8 +41,8 @@ npm run build
 - Controle **Conversar** no mapa normal ou expandido abre um drawer recolhível.
   No desktop ele fica ao lado do mapa; no tablet é uma camada lateral e no celular
   uma camada inferior. Fechar ou Escape recolhe o chat antes de recolher o mapa.
-- Laboratório com quadro de contexto e painel à direita, dividido entre diretório
-  de conversas e histórico. No celular, a conversa ocupa a tela.
+- Laboratório exibe “Em construção” e oferece retorno ao Território.
+  O painel de conversas fica no mapa.
 - Conteúdo de referência identificado como tal, sem métricas, atividades ou agentes
   fictícios para preencher a interface.
 
@@ -79,8 +79,8 @@ use `cd backend` a partir da raiz e `uv run python main.py`. A migração de pas
 não altera os contratos HTTP.
 
 A URL da API vem de `VITE_API_URL` e usa `http://127.0.0.1:8000` por padrão.
-Mapa e laboratório mantêm a mesma instância do painel. Enter envia e Shift + Enter
-insere uma linha; uma resposta em andamento permanece vinculada à conversa de origem.
+O painel permanece montado ao visitar o Laboratório e voltar ao mapa. Enter envia
+e Shift + Enter insere uma linha; uma resposta em andamento permanece vinculada à conversa de origem.
 
 Na visita pública (`#/visita`), **Área do Idealizador** abre o login provisório.
 Após a validação pelo backend, o fluxo retorna ao atelier em `#/mapa`; o link
@@ -156,7 +156,7 @@ pertencem à mesma funcionalidade. Use um arquivo por componente e crie uma
 subpasta quando ele tiver arquivos próprios que precisem ficar juntos. As telas
 compõem a funcionalidade pelo componente de entrada, como `MapView`. Componentes
 usados por funcionalidades distintas ficam em `src/components/`. Por exemplo,
-`WorkshopReference` atende ao editorial do mapa e à bancada.
+`WorkshopReference` atende ao editorial do mapa.
 
 ## Organização e referências
 

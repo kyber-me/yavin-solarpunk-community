@@ -42,7 +42,8 @@ export function MapView({ hidden, headingRef, expanded, onToggleExpanded, chatOp
     {!visitor && <MapEditorial
       hidden={expanded}
       headingRef={expanded ? undefined : headingRef}
-      showBenchLink={!chatOpen}
+      showChatButton={!chatOpen}
+      onOpenChat={onToggleChat}
     />}
     <section className="territory-bench" aria-label="Território e primeira investigação">
     <div className="territory-module">
@@ -103,7 +104,7 @@ export function MapView({ hidden, headingRef, expanded, onToggleExpanded, chatOp
       <h2 id="energy-title">Energia<br /> para começar.</h2>
       <p>Como gerar, armazenar e compartilhar a energia de uma comunidade?</p>
       <div className="research-topics"><span>GERAÇÃO</span><span>ARMAZENAMENTO</span><span>DISTRIBUIÇÃO</span></div>
-      <a href="#/laboratorio" className="note-link">Investigar com Silas <span aria-hidden="true">↗</span></a>
+      <button type="button" className="note-link" onClick={onOpenSilasChat}>Investigar com Silas <span aria-hidden="true">↗</span></button>
       <small>Um ponto de partida, aberto à investigação.</small>
     </aside>}
     </section>
