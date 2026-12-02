@@ -45,12 +45,14 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
   activeIdRef.current = activeId;
   const [announcement, setAnnouncement] = useState('');
   const [sending, setSending] = useState(false);
+  const [generatingForId, setGeneratingForId] = useState('');
   const handledSilasRequest = useRef(0);
   const history = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const filtered = conversations.filter(item => item.mode === mode);
   const active = filtered.find(item => item.id === activeId);
   const agentName = active?.participants[0] ?? 'Agente';
+  const generating = !!active && generatingForId === active.id;
   const readOnly = !!active && (!!active.unavailableReason || historyLoadingId === active.id || historyError?.id === active.id);
   function focusComposer() { if (composer.current?.getClientRects().length) composer.current.focus(); }
   function startCreating() { if (mode !== 'conversation' || listLoading) return; setPreferSilas(false); setCreating(true); }
@@ -105,7 +107,7 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
     return () => controller.abort();
   }, [activeId, historyAttempt]);
 
-  useEffect(() => { history.current?.scrollTo({ top: history.current.scrollHeight }); }, [activeId, active?.messages.length]);
+  useEffect(() => { history.current?.scrollTo({ top: history.current.scrollHeight }); }, [activeId, active?.messages.length, generating]);
   useEffect(() => {
     if (listLoading || handledSilasRequest.current === silasChatRequest) return;
     handledSilasRequest.current = silasChatRequest;
@@ -157,7 +159,8 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
       setConversations(items => items.map(item => item.id === target.id ? update(item) : item));
     const knownIds = new Set(target.messages.map(message => message.id));
     sendingLock.current = true; setSending(true); setSendError(null);
-    setAnnouncement('Enviando mensagem. Aguardando resposta.');
+    setGeneratingForId(target.id);
+    setAnnouncement(`${agentName} está preparando uma resposta…`);
     let acknowledged = false;
     try {
       await sendMessage(target.serverConversationId!, content);
@@ -170,6 +173,7 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
         updateTarget(item => ({ ...item, unavailableReason: reason }));
       }
     } finally {
+      setGeneratingForId('');
       try {
         const records = await listMessages(target.serverConversationId!);
         const saved = records.some(record => !knownIds.has(record.id) && record.sender_id === SENDER_ID && record.content === content);
@@ -228,6 +232,7 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
         conversation={active}
         historyRef={history}
         loading={historyLoadingId === active.id}
+        pendingResponse={generating ? `${agentName} está preparando uma resposta…` : undefined}
         error={historyError?.id === active.id ? historyError.message : undefined}
         onRetry={() => setHistoryAttempt(value => value + 1)}
         emptyState={(

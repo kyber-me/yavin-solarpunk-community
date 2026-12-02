@@ -148,6 +148,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .message time { color: var(--muted); font-size: 9px; }
 .message p { font-size: 13px; line-height: 1.8; margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pending-note { font-size: 10px; color: var(--muted); line-height: 1.7; padding: 8px 0 14px; }
+.pending-response { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 16px 0; padding: 10px 12px; background: var(--paper-deep); color: var(--ink); font-size: 12px; }
+.pending-response-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--copper); }
+@media (prefers-reduced-motion: no-preference) {
+  .pending-response-dot { animation: pending-response-pulse 1.2s ease-in-out infinite alternate; }
+}
+@keyframes pending-response-pulse {
+  to { opacity: .45; }
+}
 .composer { padding: 16px 22px 14px; border-top: 1px solid var(--line); background: #efefe5; }
 .composer-box { border: 1px solid #7e8777; background: var(--paper); padding: 12px; }
 .composer-box:focus-within { outline: 2px solid var(--action); outline-offset: 2px; }
