@@ -14,15 +14,40 @@
   },
   {
     "method": "GET",
-    "route": "/conversations/{conversation_id}/messages",
+    "route": "/threads/{thread_id}/messages",
     "frontend": {
       "file": "frontend/src/features/chat/chatApi.ts",
       "symbol": "listMessages",
+      "evidence": ["request(`/threads/${encodeURIComponent(threadId)}/messages?${query}`"]
+    },
+    "backend": {
+      "file": "backend/main.py",
+      "symbol": "conversation_messages_by_thread_id"
+    }
+  },
+  {
+    "method": "GET",
+    "route": "/conversations/{conversation_id}/messages",
+    "frontend": {
+      "file": "frontend/src/features/chat/chatApi.ts",
+      "symbol": "listRelationalMessages",
       "evidence": ["readPages(`/conversations/${encodeURIComponent(conversationId)}/messages`"]
     },
     "backend": {
       "file": "backend/main.py",
       "symbol": "messages"
+    },
+    "fallback": {
+      "status": 404,
+      "code": "CHECKPOINT_NOT_FOUND",
+      "frontend": {
+        "file": "frontend/src/features/chat/chatApi.ts",
+        "symbol": "listMessages",
+        "evidence": [
+          "if (response.status === 404 && error?.code === 'CHECKPOINT_NOT_FOUND')",
+          "return listRelationalMessages(conversationId, operationSignal);"
+        ]
+      }
     }
   }
 ]

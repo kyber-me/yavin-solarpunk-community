@@ -29,7 +29,7 @@ def find_node(nodes, layer, endpoint):
 def verify_client(endpoint):
     source = (ROOT / endpoint["file"]).read_text(encoding="utf-8")
     symbol = re.escape(endpoint["symbol"])
-    match = re.search(rf"^export (?:async )?function {symbol}\(.*?^\}}", source, re.M | re.S)
+    match = re.search(rf"^(?:export )?(?:async )?function {symbol}\(.*?^\}}", source, re.M | re.S)
     if not match:
         raise ValueError(f'Cliente HTTP ausente em {endpoint["file"]}:{endpoint["symbol"]}')
     body = match.group()
@@ -82,13 +82,19 @@ def build():
             if pair in pairs:
                 raise ValueError(f'Par de nós já ligado para {method} {route}')
             pairs.add(pair)
-            graph["links"].append({
+            edge = {
                 "source": source, "target": target, "relation": "http_contract", "context": "http",
                 "method": method, "route": route, "source_file": client["file"],
                 "source_location": client_line, "target_file": handler["file"],
                 "target_location": handler_line, "confidence": "EXTRACTED", "confidence_score": 1.0,
                 "weight": 1.0, "_origin": "http-contracts.json",
-            })
+            }
+            if fallback := contract.get("fallback"):
+                edge["fallback"] = {
+                    **fallback,
+                    "source_location": verify_client(fallback["frontend"]),
+                }
+            graph["links"].append(edge)
 
         if any(not pair <= ids for pair in pairs):
             raise ValueError("O grafo contém arestas com endpoints ausentes")

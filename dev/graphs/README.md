@@ -23,7 +23,7 @@ a existir depois da geração.
 
 ## Escopo e resultado verificado
 
-Analisados 71 arquivos em `backend/`: 66 arquivos Python e 5 arquivos SQL.
+Analisados 76 arquivos em `backend/`: 71 arquivos Python e 5 arquivos SQL.
 Os caminhos internos do grafo são relativos a `backend/`, não à raiz do monorepo.
 Inclui rascunhos Python e experimentos como `src/main.py`; sua presença no grafo
 não significa que sejam código ativo ou aprovado. Nenhum módulo foi importado
@@ -34,7 +34,7 @@ configurações, dependências e segredos. Não houve acesso ao PostgreSQL ou ch
 a modelo. A cobertura é de código e schema em arquivo, não de todo o backend
 operacional nem de contratos frontend por HTTP.
 
-A extração e o agrupamento produziram **479 nós, 1.029 relações e 33 comunidades**.
+A extração e o agrupamento produziram **521 nós, 1.167 relações e 29 comunidades**.
 O grafo inclui `CallService`, `Yavinist.respond_to`, o container LangChain, o
 middleware Tavily e os adapters NVIDIA e Qdrant. O JSON final tem `directed: false`;
 não interpretar caminhos como sequência dirigida de execução. Relações inferidas
@@ -82,8 +82,8 @@ graphify diagnose multigraph --graph dev/graphs/backend/graph.json --json
 
 ## Atualidade
 
-O grafo foi regenerado do zero em 28/11/2026 a partir do commit `40aaaa2`.
-Os 71 arquivos do manifesto foram comparados byte a byte com o respectivo
+O grafo foi regenerado em 03/12/2026 a partir do commit `8fdf190`.
+Os 76 arquivos do manifesto foram comparados byte a byte com o respectivo
 conteúdo no commit. Os hashes de `provenance.json` usam caminhos relativos à raiz
 do monorepo. A proveniência também registra a árvore Git de `backend/`, os hashes
 dos artefatos e o resultado do diagnóstico.
@@ -105,7 +105,8 @@ O grafo cobre os arquivos TypeScript e TSX em `frontend/src`, incluindo os
 módulos do mapa e do chat em `features/`. CSS e assets ficam fora da extração.
 Os caminhos internos são relativos a `frontend/src`. Use as relações para
 localizar dependências e confirme no código as relações relevantes. Para
-verificar a navegação e o comportamento da SPA, use o
+guiar um agente pela interface, localizar pré-requisitos e armadilhas e registrar
+os sintomas de erros observados durante a jornada, use o
 [mapa de funcionalidades](../../frontend/verification/features/README.md).
 
 ## Artefatos locais do frontend
@@ -116,8 +117,8 @@ verificar a navegação e o comportamento da SPA, use o
 - [manifest.json](frontend/manifest.json) — lista de arquivos e hashes do Graphify.
 
 Os artefatos em `dev/graphs/frontend/` são gerados localmente e ignorados pelo
-Git. A geração de 02/12/2026, com Graphify 0.9.71, cobriu 24 arquivos e produziu
-146 nós, 322 relações e 9 comunidades após o agrupamento. O diagnóstico confirmou
+Git. A geração de 03/12/2026, com Graphify 0.9.71, cobriu 25 arquivos e produziu
+154 nós, 336 relações e 11 comunidades após o agrupamento. O diagnóstico confirmou
 que todas as arestas referenciam nós presentes no grafo.
 
 ## Como atualizar o grafo do frontend
@@ -154,21 +155,27 @@ graphify query 'MapView MapControls useMapPan' --graph dev/graphs/frontend/graph
 
 **Natureza** — piloto de integração entre os grafos estruturais.
 
-O [arquivo de contratos](integration/http-contracts.json) registra as duas
+O [arquivo de contratos](integration/http-contracts.json) registra três
 relações verificadas no código atual:
 
-| Cliente da SPA | Método e rota | Handler FastAPI |
-| --- | --- | --- |
-| `sendMessage()` | `POST /conversation/message` | `chat()` |
-| `listMessages()` | `GET /conversations/{conversation_id}/messages` | `messages()` |
+| Cliente da SPA | Método e rota | Handler FastAPI | Uso |
+| --- | --- | --- | --- |
+| `sendMessage()` | `POST /conversation/message` | `chat()` | Envio pelo `conversation_id`. |
+| `listMessages()` | `GET /threads/{thread_id}/messages` | `conversation_messages_by_thread_id()` | Histórico principal ao abrir a conversa e após cada tentativa de envio. |
+| `listRelationalMessages()` | `GET /conversations/{conversation_id}/messages` | `messages()` | Fallback quando a rota de threads retorna `404 CHECKPOINT_NOT_FOUND`. |
+
+O fallback preserva mensagens relacionais em conversas sem checkpoint. Quando
+a rota de threads retorna um checkpoint, a SPA exibe as mensagens dessa leitura.
+Erros de acesso, conversa inexistente ou falha de leitura seguem o tratamento
+de erro da interface.
 
 O [gerador](integration/build_graph.py) lê os grafos locais do frontend e do
 backend, une cópias com `graphify merge-graphs` e grava apenas o
-[grafo integrado](integration/graph.json). As arestas `http_contract` vão do
-cliente ao handler e guardam o método, a rota e as referências ao código. O
-gerador confere as evidências declaradas no cliente, o decorador da rota no
-backend e a presença dos dois símbolos no grafo. A rota experimental por
-`thread_id` ainda não tem consumidor na SPA.
+[grafo integrado](integration/graph.json). As arestas `http_contract` ligam o
+cliente ao handler e guardam o método, a rota e as referências ao código. A
+aresta da rota relacional inclui metadados `fallback` com o status, o código
+de erro e a localização da condição no cliente. O gerador confere as evidências
+no cliente, o decorador da rota no backend e a presença dos símbolos no grafo.
 
 ## Como atualizar o grafo integrado
 
@@ -176,20 +183,21 @@ backend e a presença dos dois símbolos no grafo. A rota experimental por
    procedimento correspondente neste README. A integração usa os snapshots
    disponíveis e a verificação dos contratos não atualiza os nós internos.
 2. Ao alterar um contrato consumido pela SPA, atualize o método, a rota, os
-   símbolos e a evidência correspondente em `integration/http-contracts.json`.
+   símbolos e as evidências em `integration/http-contracts.json`. Para fallback,
+   registre também a condição que aciona a chamada.
 3. Na raiz de Yavin, execute:
 
 ```sh
 python3 dev/graphs/integration/build_graph.py &&
 graphify diagnose multigraph --graph dev/graphs/integration/graph.json --json &&
 graphify explain 'sendMessage()' --graph dev/graphs/integration/graph.json &&
-graphify explain 'listMessages()' --graph dev/graphs/integration/graph.json
+graphify explain 'listMessages()' --graph dev/graphs/integration/graph.json &&
+graphify explain 'listRelationalMessages()' --graph dev/graphs/integration/graph.json
 ```
 
 Confira `missing_endpoint_edges` e `dangling_endpoint_edges` iguais a zero e
 uma relação `http_contract` com o handler esperado em cada consulta. A consulta
 parte dos símbolos do frontend para evitar confundir handlers com nomes iguais.
-O piloto usa os snapshots locais disponíveis e valida as duas ligações no código
-atual. Este README, `integration/http-contracts.json` e
+Confira a condição do fallback no JSON gerado. Este README, `integration/http-contracts.json` e
 `integration/build_graph.py` são versionáveis. Os grafos gerados e seus caches
 ficam locais.
