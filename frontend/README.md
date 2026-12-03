@@ -87,7 +87,8 @@ e Shift + Enter insere uma linha; uma resposta em andamento permanece vinculada 
 
 Na visita pública (`#/visita`), **Área do Idealizador** abre o login provisório.
 Após a validação pelo backend, o fluxo retorna ao atelier em `#/mapa`; o link
-**Harness** fica dentro da navegação do atelier. A palavra-chave está somente em
+**Harness** é o último item da navegação superior do atelier. O painel mantém
+o cabeçalho e o menu lateral nas telas maiores. A palavra-chave está somente em
 `backend/.env` como `IDEALIZADOR_ACCESS_KEY`. Esse acesso é um mock de
 desenvolvimento e não substitui autenticação real.
 

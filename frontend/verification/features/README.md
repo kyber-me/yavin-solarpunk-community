@@ -18,3 +18,4 @@ Comece por este índice. Abra a entrada correspondente ao comportamento que voc�
 ## Funcionalidades
 
 - [Chat no mapa](chat-no-mapa.md) — percurso da chegada ao chat do atelier, abertura, recolhimento, foco e navegação entre Território e Laboratório. Inclui a visibilidade de **Abrir conversas**, o atalho de Silas e o mapa expandido.
+- [Navegação do Harness](navegacao-harness.md) — acesso ao painel pelo cabeçalho do atelier, retorno pelo menu ou pelo histórico do navegador e navegação em tela estreita.
