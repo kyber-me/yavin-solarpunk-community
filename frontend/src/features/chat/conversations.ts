@@ -1,9 +1,11 @@
 export type Mode = 'conversation' | 'meeting';
-export type Message = { id: string; author: string; content: string; createdAt: string; kind?: 'user' | 'agent' | 'system' };
+export type HistoryMessage = { id: string; content: string; createdAt?: string; kind: 'user' | 'agent' };
+export type Message = HistoryMessage & { author: string };
 export type Conversation = {
   id: string;
   mode: Mode;
   serverConversationId: string;
+  threadId: string;
   participantId: string;
   unavailableReason?: string;
   title: string;

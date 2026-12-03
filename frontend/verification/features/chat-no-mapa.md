@@ -8,6 +8,7 @@ O usuário pode abrir e recolher o painel de conversas no mapa do atelier, no mo
 - `chat-recolher` — recolhe o painel com `Escape`, **Fechar chat** ou o próprio botão **Conversar** e devolve o foco ao controle no mapa.
 - `chat-silas` — abre o painel direto para uma conversa disponível com Silas ou para o formulário de criação com preferência por ele.
 - `chat-laboratorio` — o Laboratório exibe “Em construção” e preserva o painel e o rascunho ao voltar ao mapa.
+- `chat-historico-thread` — carrega o histórico por thread ao selecionar uma conversa e atualiza o painel após o envio.
 - `chat-chamada-editorial` — oculta **Abrir conversas** enquanto o chat está aberto e restaura o link ao recolher o painel no mapa normal. O bloco editorial permanece visível nesse modo.
 
 ## Como chegar pela interface
@@ -41,6 +42,18 @@ Para verificar `chat-chamada-editorial` e `chat-laboratorio` no desktop, parta d
 | Ative **Abrir conversas** com o chat recolhido. | O painel de conversas abre em `#/mapa`. |
 
 Em rodadas adicionais, reabra o painel para conferir cada resultado. Teste o recolhimento pelo botão **Fechar chat** e pelo controle **Conversar**, cujo nome acessível com o painel aberto é **Recolher chat**. Em seguida, use **Expandir mapa**, abra o chat e confirme que o primeiro `Escape` recolhe apenas o painel. Para o atalho **Conversar com Silas**, confirme o destino esperado de acordo com as conversas disponíveis na sessão.
+
+## Histórico por thread
+
+Use conversas de teste e uma API com o contrato por thread para conferir estes caminhos.
+
+| Ação na interface | Resultado esperado |
+| --- | --- |
+| Abra uma conversa com checkpoint. | Aparecem as mensagens humanas e do agente, na ordem do checkpoint, sem horários inventados. |
+| Abra uma conversa sem checkpoint. | O histórico relacional aparece, se existir. Para uma conversa nova e vazia, o compositor fica disponível. |
+| Envie uma mensagem com a API de teste. | O painel consulta a thread após o envio e exibe a resposta recuperada do checkpoint. |
+| Simule uma falha após persistir a mensagem do usuário. | O painel mostra o erro e recupera a mensagem gravada. |
+| Abra uma conversa cujo histórico devolva `403`. | A conversa deixa de ficar disponível. A interface não consulta o histórico relacional nesse caso. |
 
 ## Armadilhas
 

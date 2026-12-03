@@ -2,7 +2,7 @@ import type { ReactNode, RefObject } from 'react';
 import type { Conversation } from './conversations';
 
 type Props = {
-  conversation: Pick<Conversation, 'title' | 'createdAt' | 'messages'>;
+  conversation: Pick<Conversation, 'title' | 'messages'>;
   historyRef: RefObject<HTMLDivElement | null>;
   loading: boolean;
   pendingResponse?: string;
@@ -15,7 +15,8 @@ type Props = {
 const time = (date: string) => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(date));
 
 export function ConversationHistory({ conversation, historyRef, loading, pendingResponse, error, onRetry, emptyState, historyNote }: Props) {
-  const { title, createdAt, messages } = conversation;
+  const { title, messages } = conversation;
+  const firstMessageDate = messages[0]?.createdAt;
 
   return (
     <div className="message-history" ref={historyRef} role="log" aria-label={`Mensagens de ${title}`} aria-live="polite" tabIndex={0}>
@@ -26,10 +27,10 @@ export function ConversationHistory({ conversation, historyRef, loading, pending
         </div>
       ) : !messages.length ? (pendingResponse ? null : emptyState) : (
         <>
-          <div className="history-divider">{new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' }).format(new Date(createdAt))}</div>
+          {firstMessageDate && <div className="history-divider">{new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' }).format(new Date(firstMessageDate))}</div>}
           {messages.map(message => (
-            <article key={message.id} className={`message message-${message.kind ?? (message.author === 'Você' ? 'user' : message.author === 'Silas' ? 'agent' : 'system')}`}>
-              <header><span>{message.author}</span><time dateTime={message.createdAt}>{time(message.createdAt)}</time></header>
+            <article key={message.id} className={`message message-${message.kind}`}>
+              <header><span>{message.author}</span>{message.createdAt && <time dateTime={message.createdAt}>{time(message.createdAt)}</time>}</header>
               <p>{message.content}</p>
             </article>
           ))}

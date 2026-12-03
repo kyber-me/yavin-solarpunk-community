@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { discardLocalHistory, type Conversation, type Mode } from './conversations';
+import { discardLocalHistory, type Conversation, type HistoryMessage, type Mode } from './conversations';
 
 import silasAvatar from '../../assets/silas-avatar.png';
 import { ConversationComposer } from './ConversationComposer';
 import { ConversationHistory } from './ConversationHistory';
 import { CreateConversationForm } from './CreateConversationForm';
-import { ChatApiError, sendMessage, listConversations, listMessages, updateConversationTitle, SENDER_ID, type PersistedMessage, type AgentOption, type ConversationMetadata } from './chatApi';
+import { ChatApiError, sendMessage, listConversations, listMessages, updateConversationTitle, type AgentOption, type ConversationMetadata } from './chatApi';
 
 function Icon({ name }: { name: 'plus' | 'chat' | 'group' | 'arrow' }) {
   const paths: Record<typeof name, ReactNode> = {
@@ -41,6 +41,8 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
   const [preferSilas, setPreferSilas] = useState(false);
   const [sendError, setSendError] = useState<{ id: string; message: string } | null>(null);
   const sendingLock = useRef(false);
+  const openingHistory = useRef<{ id: string; controller: AbortController } | null>(null);
+  const refreshingAfterSendId = useRef('');
   const activeIdRef = useRef(activeId);
   activeIdRef.current = activeId;
   const [announcement, setAnnouncement] = useState('');
@@ -51,15 +53,15 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
   const composer = useRef<HTMLTextAreaElement>(null);
   const filtered = conversations.filter(item => item.mode === mode);
   const active = filtered.find(item => item.id === activeId);
+  const activeConversationId = active?.serverConversationId;
+  const activeThreadId = active?.threadId;
   const agentName = active?.participants[0] ?? 'Agente';
   const generating = !!active && generatingForId === active.id;
   const readOnly = !!active && (!!active.unavailableReason || historyLoadingId === active.id || historyError?.id === active.id);
   function focusComposer() { if (composer.current?.getClientRects().length) composer.current.focus(); }
   function startCreating() { if (mode !== 'conversation' || listLoading) return; setPreferSilas(false); setCreating(true); }
-  const viewMessages = (records: PersistedMessage[], name: string) => records.map(record => ({
-    id: record.id, author: record.sender_id === SENDER_ID ? 'Você' : name,
-    kind: record.sender_id === SENDER_ID ? 'user' as const : 'agent' as const,
-    content: record.content, createdAt: record.created_at,
+  const viewMessages = (records: HistoryMessage[], name: string) => records.map(record => ({
+    ...record, author: record.kind === 'user' ? 'Você' : name,
   }));
 
   useEffect(() => {
@@ -70,7 +72,7 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
     void listConversations(controller.signal).then(records => {
       if (controller.signal.aborted) return;
       setConversations(previous => records.map(record => ({
-        id: record.conversation_id, serverConversationId: record.conversation_id,
+        id: record.conversation_id, serverConversationId: record.conversation_id, threadId: record.thread_id,
         participantId: record.participant_id, mode: 'conversation',
         title: record.title, participants: [record.participant_name],
         messages: [], draft: previous.find(item => item.id === record.conversation_id)?.draft ?? '',
@@ -89,11 +91,12 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
   }, [listAttempt]);
 
   useEffect(() => {
-    if (!activeId) return;
+    if (!activeConversationId || !activeThreadId || refreshingAfterSendId.current === activeId) return;
     const controller = new AbortController();
+    openingHistory.current = { id: activeId, controller };
     setHistoryLoadingId(activeId);
     setHistoryError(null);
-    void listMessages(activeId, controller.signal).then(records => {
+    void listMessages(activeConversationId, activeThreadId, controller.signal).then(records => {
       if (!controller.signal.aborted) setConversations(items => items.map(item => item.id === activeId
         ? { ...item, messages: viewMessages(records, item.participants[0] ?? 'Agente') } : item));
     }).catch(error => {
@@ -104,8 +107,11 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
       }
       setHistoryError({ id: activeId, message: error instanceof Error ? error.message : 'Não foi possível carregar o histórico.' });
     }).finally(() => { if (!controller.signal.aborted) setHistoryLoadingId(''); });
-    return () => controller.abort();
-  }, [activeId, historyAttempt]);
+    return () => {
+      controller.abort();
+      if (openingHistory.current?.controller === controller) openingHistory.current = null;
+    };
+  }, [activeId, activeConversationId, activeThreadId, historyAttempt]);
 
   useEffect(() => { history.current?.scrollTo({ top: history.current.scrollHeight }); }, [activeId, active?.messages.length, generating]);
   useEffect(() => {
@@ -128,7 +134,7 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
     if (!remote) return;
     const { agent, metadata } = remote;
     setConversations(items => items.some(item => item.id === metadata.conversation_id) ? items : [{
-      id: metadata.conversation_id, serverConversationId: metadata.conversation_id, participantId: agent.id,
+      id: metadata.conversation_id, serverConversationId: metadata.conversation_id, threadId: metadata.thread_id, participantId: agent.id,
       mode: 'conversation', title: metadata.title, participants: [agent.name],
       messages: [], draft: '', createdAt: metadata.created_at,
     }, ...items]);
@@ -163,7 +169,7 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
     setAnnouncement(`${agentName} está preparando uma resposta…`);
     let acknowledged = false;
     try {
-      await sendMessage(target.serverConversationId!, content);
+      await sendMessage(target.serverConversationId, content);
       acknowledged = true;
       setAnnouncement('Resposta recebida.');
     } catch (error) {
@@ -174,9 +180,14 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
       }
     } finally {
       setGeneratingForId('');
+      refreshingAfterSendId.current = target.id;
+      // A read started before the POST completed may still contain the previous checkpoint.
+      if (openingHistory.current?.id === target.id) openingHistory.current.controller.abort();
+      setHistoryLoadingId(current => current === target.id ? '' : current);
       try {
-        const records = await listMessages(target.serverConversationId!);
-        const saved = records.some(record => !knownIds.has(record.id) && record.sender_id === SENDER_ID && record.content === content);
+        const records = await listMessages(target.serverConversationId, target.threadId);
+        const saved = records.some(record => !knownIds.has(record.id) && record.kind === 'user' && record.content === content);
+        setHistoryError(current => current?.id === target.id ? null : current);
         updateTarget(item => ({ ...item, messages: viewMessages(records, item.participants[0] ?? 'Agente'),
           draft: (acknowledged || saved) && item.draft === target.draft ? '' : item.draft }));
       } catch (error) {
@@ -186,6 +197,7 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
         }
         setHistoryError({ id: target.id, message: 'Não foi possível atualizar o histórico. Confira as mensagens antes de reenviar.' });
       }
+      refreshingAfterSendId.current = '';
       sendingLock.current = false; setSending(false);
       if (activeIdRef.current === target.id) focusComposer();
     }

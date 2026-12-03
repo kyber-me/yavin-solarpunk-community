@@ -51,7 +51,7 @@ npm run build
 
 ## Conversas e integração
 
-**Atualização de desenvolvimento:** 07/11/2026. O PostgreSQL é a fonte dos históricos.
+O PostgreSQL é a fonte dos históricos.
 O frontend não lê nem grava conversas, mensagens ou rascunhos no `localStorage`.
 A chave antiga `yavin.conversations.v1` é removida ao abrir; registros locais antigos
 não são importados nem exibidos. Rascunhos existem apenas na memória da página.
@@ -60,14 +60,18 @@ O backend define os contratos, sempre no envelope `{ data, error }`:
 
 - `GET /agents`: catálogo de participantes disponíveis com `id`, `name` e
   `public_description` (texto público ou `null`); atualmente apenas Silas.
-- `POST /conversation/create`: cria antes de permitir envio; `201` confirma o
-  registro, `409 / CONVERSATION_ALREADY_ACTIVE` oferece abrir a conversa existente.
-- `GET /conversations?sender_id=idealizador`: lista as conversas persistidas da dupla
-  de que o remetente participa, incluindo inativas para consulta.
-- `GET /conversations/{id}/messages?sender_id=idealizador`: verifica participação
-  e devolve mensagens persistidas com seus IDs, autores e timestamps reais.
-- As consultas usam `limit` (até 100) e `offset`; a interface segue `next_offset`
-  até recuperar o histórico completo. Falhas não usam histórico local como fallback.
+- `POST /conversation/create` devolve `conversation_id` e `thread_id` no `201`
+  e em `error.details` no `409 CONVERSATION_ALREADY_ACTIVE`.
+- `GET /conversations?sender_id=idealizador` devolve os dois IDs em cada
+  conversa, incluindo as inativas. A listagem segue `next_offset`.
+- `GET /threads/{thread_id}/messages?sender_id=idealizador` verifica participação
+  e devolve o checkpoint mais recente. A interface consulta a rota ao selecionar
+  a conversa, exibe mensagens humanas e de IA na ordem recebida e omite o horário
+  quando lê o checkpoint.
+- Só `404 CHECKPOINT_NOT_FOUND` aciona a consulta paginada a
+  `GET /conversations/{conversation_id}/messages` para preservar mensagens
+  relacionais antigas. Se o histórico relacional também estiver vazio, a conversa
+  fica pronta para o primeiro envio.
 - `POST /conversation/message`: recebe `conversation_id`, `sender_id` e `message` como
   texto. Após sucesso ou falha, a interface consulta o histórico novamente: a entrada
   pode ter sido gravada mesmo se o agente falhar. Não cria mensagens provisórias.

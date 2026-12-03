@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createConversation, listAgents, sendMessage, listConversations, listMessages, updateConversationTitle, ChatApiError } from '../src/features/chat/chatApi.ts';
 import { discardLocalHistory } from '../src/features/chat/conversations.ts';
 
-const info = { conversation_id: 'Conv_server', participant_id: 'opaque-agent', created_at: '2026-11-07T12:00:00Z', title: 'Conversa com Íris' };
+const info = { conversation_id: 'Conv_server', thread_id: 'thread/server', participant_id: 'opaque-agent', created_at: '2026-11-07T12:00:00Z', title: 'Conversa com Íris' };
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 test('catalog uses opaque IDs, validates payload and propagates API errors', async t => {
@@ -31,6 +31,8 @@ test('creation confirms server metadata and sends owner and conversation details
   fetch.mock.mockImplementation(async () => reply(201, { data: { ...info, participant_id: 'wrong' } }));
   await assert.rejects(createConversation('opaque-agent', 'Conversa com Íris'), /outro participante/);
   fetch.mock.mockImplementation(async () => reply(201, { data: { ...info, conversation_id: '' } }));
+  await assert.rejects(createConversation('opaque-agent', 'Conversa com Íris'), /conversa válida/);
+  fetch.mock.mockImplementation(async () => reply(201, { data: { ...info, thread_id: ' ' } }));
   await assert.rejects(createConversation('opaque-agent', 'Conversa com Íris'), /conversa válida/);
   fetch.mock.restore();
 });
@@ -103,14 +105,47 @@ test('conversation history uses persisted records and follows server pagination'
   fetch.mock.restore();
 });
 
-test('messages use server IDs and dates and reject malformed or inaccessible history', async t => {
+test('thread history preserves message order and selects readable human and AI content', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => reply(200, { data: [
+    { id: 'u', type: 'human', content: 'Pergunta' },
+    { id: 'tool', type: 'tool', content: { query: 'energia', results: [] } },
+    { id: 'empty', type: 'ai', content: '' },
+    { id: 'a', type: 'ai', content: [{ type: 'reasoning', text: 'Interno' }, { type: 'text', text: 'Resposta' }] },
+  ] }));
+  assert.deepEqual(await listMessages(info.conversation_id, info.thread_id), [
+    { id: 'u', content: 'Pergunta', kind: 'user' },
+    { id: 'a', content: 'Resposta', kind: 'agent' },
+  ]);
+  const url = new URL(fetch.mock.calls[0].arguments[0]);
+  assert.equal(url.pathname, '/threads/thread%2Fserver/messages');
+  assert.equal(url.searchParams.get('sender_id'), 'idealizador');
+  assert.equal(fetch.mock.calls.length, 1);
+});
+
+test('a missing checkpoint falls back to persisted relational messages', async t => {
   const message = { id: 'server-message', sender_id: 'silas', content: 'Persistida', created_at: info.created_at };
-  const fetch = t.mock.method(globalThis, 'fetch', async () => reply(200, { data: { messages: [message], next_offset: null } }));
-  assert.deepEqual(await listMessages('server-id'), [message]);
-  assert.match(fetch.mock.calls[0].arguments[0], /\/conversations\/server-id\/messages\?/);
-  fetch.mock.mockImplementation(async () => reply(200, { data: { messages: [{ ...message, created_at: 'invalid' }], next_offset: null } }));
-  await assert.rejects(listMessages('server-id'), /mensagem inválida/);
-  fetch.mock.mockImplementation(async () => reply(403, { error: { message: 'Sem acesso' } }));
-  await assert.rejects(listMessages('server-id'), error => error.status === 403);
-  fetch.mock.restore();
+  let legacyMessages = [message];
+  const fetch = t.mock.method(globalThis, 'fetch', async url => new URL(url).pathname.startsWith('/threads/')
+    ? reply(404, { error: { code: 'CHECKPOINT_NOT_FOUND' } })
+    : reply(200, { data: { messages: legacyMessages, next_offset: null } }));
+  assert.deepEqual(await listMessages(info.conversation_id, info.thread_id), [
+    { id: message.id, content: message.content, createdAt: message.created_at, kind: 'agent' },
+  ]);
+  assert.equal(new URL(fetch.mock.calls[1].arguments[0]).pathname, '/conversations/Conv_server/messages');
+  legacyMessages = [];
+  assert.deepEqual(await listMessages(info.conversation_id, info.thread_id), []);
+  legacyMessages = [{ ...message, created_at: 'invalid' }];
+  await assert.rejects(listMessages(info.conversation_id, info.thread_id), /mensagem inválida/);
+});
+
+test('thread errors and malformed history are reported without a relational fallback', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => reply(403, {
+    error: { code: 'CONVERSATION_FORBIDDEN', message: 'Sem acesso' },
+  }));
+  await assert.rejects(listMessages(info.conversation_id, info.thread_id), error => error.status === 403);
+  fetch.mock.mockImplementation(async () => reply(404, { error: { code: 'CONVERSATION_NOT_FOUND' } }));
+  await assert.rejects(listMessages(info.conversation_id, info.thread_id), error => error.code === 'CONVERSATION_NOT_FOUND');
+  fetch.mock.mockImplementation(async () => reply(200, { data: [{ id: 'a', type: 'ai', content: { unexpected: true } }] }));
+  await assert.rejects(listMessages(info.conversation_id, info.thread_id), /mensagem inválida/);
+  assert.equal(fetch.mock.calls.length, 3);
 });

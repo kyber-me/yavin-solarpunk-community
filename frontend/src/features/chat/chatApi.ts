@@ -1,5 +1,7 @@
+import type { HistoryMessage } from './conversations';
+
 export type AgentOption = { id: string; name: string; public_description: string | null };
-export type ConversationMetadata = { conversation_id: string; participant_id: string; created_at: string; title: string };
+export type ConversationMetadata = { conversation_id: string; thread_id: string; participant_id: string; created_at: string; title: string };
 export type CreationResult = { existing: boolean; conversation: ConversationMetadata };
 
 const API_URL = import.meta.env?.VITE_API_URL ?? 'http://127.0.0.1:8000';
@@ -21,6 +23,7 @@ function object(value: unknown): Record<string, unknown> | undefined {
 function metadata(value: unknown): ConversationMetadata {
   const item = object(value);
   if (!item || typeof item.conversation_id !== 'string' || !item.conversation_id.trim()
+    || typeof item.thread_id !== 'string' || !item.thread_id.trim()
     || typeof item.participant_id !== 'string' || !item.participant_id.trim()
     || typeof item.title !== 'string' || !item.title.trim()
     || typeof item.created_at !== 'string' || !Number.isFinite(Date.parse(item.created_at))) {
@@ -108,7 +111,6 @@ export async function sendMessage(conversationId: string, content: string): Prom
 }
 
 export type PersistedConversation = ConversationMetadata & { participant_name: string; active: boolean };
-export type PersistedMessage = { id: string; sender_id: string; content: string; created_at: string };
 
 async function readPages<T>(path: string, key: string, validate: (item: unknown) => T, signal?: AbortSignal): Promise<T[]> {
   const items: T[] = [];
@@ -139,12 +141,48 @@ export function listConversations(signal?: AbortSignal): Promise<PersistedConver
   }, signal);
 }
 
-export function listMessages(conversationId: string, signal?: AbortSignal): Promise<PersistedMessage[]> {
+function listRelationalMessages(conversationId: string, signal?: AbortSignal): Promise<HistoryMessage[]> {
   return readPages(`/conversations/${encodeURIComponent(conversationId)}/messages`, 'messages', value => {
     const item = object(value);
     if (!item || typeof item.id !== 'string' || !item.id.trim() || typeof item.sender_id !== 'string'
       || typeof item.content !== 'string' || typeof item.created_at !== 'string'
       || !Number.isFinite(Date.parse(item.created_at))) throw new Error('A API retornou uma mensagem inválida.');
-    return item as PersistedMessage;
+    return { id: item.id, content: item.content, createdAt: item.created_at,
+      kind: item.sender_id === SENDER_ID ? 'user' : 'agent' };
   }, signal);
+}
+
+function checkpointText(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) throw new Error('A API retornou uma mensagem inválida.');
+  return content.map(block => {
+    if (typeof block === 'string') return block;
+    const item = object(block);
+    return item?.type === 'text' && typeof item.text === 'string' ? item.text : '';
+  }).join('');
+}
+
+export async function listMessages(conversationId: string, threadId: string, signal?: AbortSignal): Promise<HistoryMessage[]> {
+  const query = new URLSearchParams({ sender_id: SENDER_ID });
+  const operationSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000);
+  const { response, data, error } = await request(`/threads/${encodeURIComponent(threadId)}/messages?${query}`, {
+    signal: operationSignal, cache: 'no-store',
+  });
+  if (response.status === 404 && error?.code === 'CHECKPOINT_NOT_FOUND') {
+    return listRelationalMessages(conversationId, operationSignal);
+  }
+  if (!response.ok || error) fail(response.status, error, 'Não foi possível carregar o histórico do servidor.');
+  if (!Array.isArray(data)) throw new Error('A API retornou um histórico inválido.');
+
+  const messages: HistoryMessage[] = [];
+  for (const value of data) {
+    const item = object(value);
+    if (!item || typeof item.type !== 'string') throw new Error('A API retornou uma mensagem inválida.');
+    if (item.type !== 'human' && item.type !== 'ai') continue;
+    const content = checkpointText(item.content);
+    if (!content.trim()) continue;
+    if (typeof item.id !== 'string' || !item.id.trim()) throw new Error('A API retornou uma mensagem inválida.');
+    messages.push({ id: item.id, content, kind: item.type === 'human' ? 'user' : 'agent' });
+  }
+  return messages;
 }
