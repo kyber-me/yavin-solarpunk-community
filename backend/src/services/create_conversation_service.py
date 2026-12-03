@@ -50,6 +50,7 @@ class CreateConversationService(IService):
                 status_code=409,
                 details={
                     "conversation_id": existing.id,
+                    "thread_id": existing.thread_id,
                     "participant_id": dto.conversation_details.participant_id,
                     "created_at": existing.created_at.isoformat(),
                     "title": existing.title,
@@ -58,6 +59,7 @@ class CreateConversationService(IService):
 
         return {
             "conversation_id": result.id,
+            "thread_id": result.thread_id,
             "participant_id": result.participant_id,
             "created_at": result.created_at.isoformat(),
             "title": result.title,

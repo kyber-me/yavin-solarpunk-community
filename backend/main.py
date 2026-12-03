@@ -25,7 +25,9 @@ from src.types.dtos.api_response import ApiError, ApiResponse
 from src.types.dtos.send_message_service_request import SendMessageRequest
 from src.types.dtos.create_conversation_request import CreateConversationRequest, UpdateConversationTitleRequest
 from src.types.dtos.agent_catalog import AgentCatalog
-from src.services.runners.postgres.conversation_history import list_conversations, list_messages
+from src.services.runners.postgres.conversation_history import (
+    list_conversations, list_messages, require_thread_participation,
+)
 from src.services.runners.langchain.checkpointer_history import CheckpointNotFoundError, list_messages_by_thread_id
 from src.persistence.db.relational.agent_repository import AgentRepository
 from src.types.dtos.conversation_history import ConversationPage, MessagePage
@@ -148,13 +150,17 @@ async def conversations(
 
 @app.get("/threads/{thread_id}/messages")
 async def conversation_messages_by_thread_id(
-        thread_id: str, request: Request, checkpoint_id: str | None = None,
+        thread_id: str, request: Request, sender_id: str = Query(min_length=1),
+        checkpoint_id: str | None = None,
         # limit: int = Query(default=100, ge=1, le=100), offset: int = Query(default=0, ge=0),
 ):
     try:
+        await run_in_threadpool(require_thread_participation, request, thread_id, sender_id)
         result = await run_in_threadpool(list_messages_by_thread_id, request, thread_id, checkpoint_id)
         presentation = present_thread_history(result)
         return ApiResponse(data=presentation)
+    except AppError:
+        raise
     except CheckpointNotFoundError as exc:
         LOG.error(exc)
         raise AppError(

@@ -1,4 +1,4 @@
-"""Persisted conversation and message read contracts; never expose agent_adapter threads."""
+"""Read contracts for persisted conversations and messages."""
 from datetime import datetime
 
 from pydantic import BaseModel
@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 class ConversationSummary(BaseModel):
     conversation_id: str
+    thread_id: str
     title: str
     participant_id: str
     participant_name: str

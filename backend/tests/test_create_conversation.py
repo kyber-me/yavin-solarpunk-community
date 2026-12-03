@@ -8,8 +8,8 @@ from psycopg.errors import UniqueViolation
 from ulid import ULID
 
 from main import app
-from src.infra.db.relational.conversation_record import ConversationRecord
-from src.infra.db.relational.conversation_repository import ActiveConversationExists
+from src.persistence.db.relational.conversation_record import ConversationRecord
+from src.persistence.db.relational.conversation_repository import ActiveConversationExists
 
 
 AGENT_ID = '01M6YB17QPC3B4RND1KJD62M28'
@@ -31,11 +31,13 @@ class CreateConversationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         saved = self.repository.create.call_args.args[0]
         self.assertEqual(str(ULID.from_str(saved.id)), saved.id)
+        self.assertEqual(str(ULID.from_str(saved.thread_id)), saved.thread_id)
+        self.assertNotEqual(saved.id, saved.thread_id)
         self.assertEqual(saved.sender_id, 'idealizador')
         self.assertEqual(saved.participant_id, AGENT_ID)
         self.assertEqual(saved.title, 'Conversa com Silas')
         self.assertEqual(response.json(), {'data': {
-            'conversation_id': saved.id, 'participant_id': AGENT_ID,
+            'conversation_id': saved.id, 'thread_id': saved.thread_id, 'participant_id': AGENT_ID,
             'created_at': saved.created_at.isoformat(), 'title': 'Conversa com Silas',
         }, 'error': None})
 
@@ -53,10 +55,9 @@ class CreateConversationTests(unittest.TestCase):
                 self.assertIsNone(body['data'])
                 self.assertEqual(body['error']['code'], 'CONVERSATION_ALREADY_ACTIVE')
                 self.assertEqual(body['error']['details'], {
-                    'conversation_id': existing.id, 'participant_id': AGENT_ID,
+                    'conversation_id': existing.id, 'thread_id': existing.thread_id, 'participant_id': AGENT_ID,
                     'created_at': existing.created_at.isoformat(), 'title': existing.title,
                 })
-                self.assertNotIn('thread_id', body['error']['details'])
 
     def test_other_unique_violation_is_not_translated_to_active_pair_conflict(self):
         self.repository.create.side_effect = UniqueViolation('other index')

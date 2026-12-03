@@ -31,6 +31,13 @@ class PostgresConversationRepository:
                 (conversation_id,),
             ).fetchone()
 
+    def get_by_thread_id(self, thread_id: str) -> ConversationRecord | None:
+        with self._pool.connection() as connection:
+            return connection.execute(
+                f"SELECT {COLUMNS} FROM conversations WHERE thread_id = %s",
+                (thread_id,),
+            ).fetchone()
+
     def list_by_participant(self, participant_id: str, *, limit: int = 100, offset: int = 0) -> list[ConversationRecord]:
         if not 1 <= limit <= 1000 or offset < 0:
             raise ValueError("Invalid pagination")
