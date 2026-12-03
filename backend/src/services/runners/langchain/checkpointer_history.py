@@ -41,7 +41,7 @@ def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: 
         }
     }
 
-    if checkpoint_id is not None and len(checkpoint_id.strip()) > 0:
+    if checkpoint_id is not None:
         config["configurable"]["checkpoint_id"] = checkpoint_id
 
     checkpoint_tuple = checkpointer.get_tuple(config)

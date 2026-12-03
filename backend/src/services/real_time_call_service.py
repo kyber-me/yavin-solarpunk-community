@@ -49,6 +49,8 @@ class RealTimeCallService(IService):
         response: dict[str, str] | None
         try:
             try:
+                # Quase todas as propriedades vem de request. `FactoryDTO` expressa contexto de uso.
+                # Inserir no DTO o quê mais for necessário de `request`
                 agent = build_agent(
                     request,
                     FactoryDTO(
