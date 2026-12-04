@@ -213,7 +213,7 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
 
   return <aside className={`conversation-panel${drawer ? ' drawer-panel' : ''}${creating ? ' is-creating' : ''}`} aria-labelledby="panel-title">
     <header className="panel-header">
-      <div className="panel-eyebrow"><span className="tiny-dot" />{drawer ? 'TERRITÓRIO / CONVERSAS' : 'LABORATÓRIO / CONVERSAS'}<span>{mode === 'meeting' ? 'REUNIÕES · EM BREVE' : 'CONVERSAS'}</span></div>
+      <div className="panel-eyebrow"><span className="tiny-dot" />{drawer ? 'TERRITÓRIO / CONVERSAS' : 'LABORATÓRIO / CONVERSAS'}</div>
       <div className="panel-heading"><h1 id="panel-title" tabIndex={-1}>Vamos pensar juntos.</h1><div className="panel-tools">{active && mode === 'conversation' && <AgentPortrait name={agentName} className="silas-mark" />}{onCollapse && <button className="drawer-close" type="button" onClick={onCollapse} aria-label="Fechar chat" title="Recolher chat (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>}</div></div>
       <p>Perguntas, hipóteses e próximos passos.</p>
     </header>
@@ -225,13 +225,13 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
     </nav>
 
     <section className="conversation-directory" aria-label={mode === 'meeting' ? 'Suas reuniões' : 'Suas conversas'}>
-      <div className="directory-heading"><span>{mode === 'meeting' ? 'MESA DE AGENTES' : 'COM AGENTES'}</span><button className="new-button" disabled={mode === 'meeting' || listLoading} onClick={() => { setPreferSilas(false); setCreating(value => !value); }} aria-expanded={creating}><Icon name="plus" />{mode === 'meeting' ? 'Em breve' : 'Iniciar conversa'}</button></div>
+      <div className="directory-heading"><span>{mode === 'meeting' ? 'MESA DE AGENTES' : 'COM AGENTES'}</span>{mode === 'conversation' && <button className="new-button" disabled={listLoading} onClick={() => { setPreferSilas(false); setCreating(value => !value); }} aria-expanded={creating}><Icon name="plus" />Iniciar conversa</button>}</div>
       {creating ? <CreateConversationForm key={`${mode}:${silasChatRequest}`} preferSilas={preferSilas} onCreate={create} onCancel={() => setCreating(false)} /> : <div className="conversation-list">
         {filtered.map(item => <button key={item.id} className={`conversation-item ${item.id === activeId ? 'selected' : ''}`} aria-current={item.id === activeId ? 'true' : undefined} onClick={() => { setActiveId(item.id); setEditingTitleId(''); setAnnouncement(''); }}>
           <Icon name={mode === 'meeting' ? 'group' : 'chat'} /><span><strong>{item.title}</strong><small>{item.messages.at(-1)?.content ?? (mode === 'meeting' ? `${item.participants.length} agentes · ainda sem mensagens` : 'Uma pergunta pode ser o começo.')}</small></span><Icon name="arrow" />
         </button>)}
         {listLoading && mode === 'conversation' && <p role="status">Carregando conversas do servidor…</p>}
-        {!listLoading && !filtered.length && <p className="directory-empty">{mode === 'meeting' ? 'Reúna diferentes perspectivas em uma mesma conversa.' : 'Escolha um agente e inicie uma conversa.'}</p>}
+        {!listLoading && !filtered.length && mode === 'conversation' && <p className="directory-empty">Escolha um agente e inicie uma conversa.</p>}
       </div>}
     </section>
 
@@ -270,7 +270,6 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
             <button disabled={readOnly || sending} className="suggestion" onClick={() => { updateActive(item => ({ ...item, draft: mode === 'meeting' ? 'Que perspectivas podemos reunir para investigar energia em Yavin?' : `${agentName}, por onde podemos começar a investigar energia em Yavin?` })); composer.current?.focus(); }}>Começar por energia<Icon name="arrow" /></button>
           </div>
         )}
-        historyNote={mode === 'meeting' ? 'Reuniões ainda indisponíveis.' : 'Histórico recuperado do servidor.'}
       />
       {mode === 'conversation' && <div className="conversation-notice">
         {readOnly ? <><p>{active.unavailableReason ?? 'Histórico indisponível para envio no momento.'}</p>
@@ -288,7 +287,11 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
         onDraftChange={draft => updateActive(item => ({ ...item, draft }))}
         onSubmit={send}
       />
-    </> : <div className="no-meeting"><Icon name="group" /><h2>{mode === 'meeting' ? 'Mais vozes, uma investigação.' : 'Uma pergunta pode ser o começo.'}</h2><p>{mode === 'meeting' ? 'As reuniões estarão disponíveis após a implementação da persistência.' : 'Escolha um agente disponível para abrir sua bancada de conversa.'}</p><button className="primary-button" disabled={mode === 'meeting' || listLoading} onClick={startCreating}><Icon name="plus" />{mode === 'meeting' ? 'Reuniões em breve' : 'Iniciar conversa'}</button><small>{mode === 'meeting' ? 'Reuniões ficarão disponíveis quando houver persistência no servidor.' : 'A conversa é criada no servidor antes do envio de mensagens.'}</small></div>}
+    </> : <div className="no-meeting"><Icon name="group" />{mode === 'meeting' ? <h2>Reuniões indisponíveis</h2> : <>
+      <h2>Uma pergunta pode ser o começo.</h2>
+      <p>Escolha um agente disponível para abrir sua bancada de conversa.</p>
+      <button className="primary-button" disabled={listLoading} onClick={startCreating}><Icon name="plus" />Iniciar conversa</button>
+    </>}</div>}
     </div>
     <span className="sr-only" role="status">{announcement}</span>
   </aside>;

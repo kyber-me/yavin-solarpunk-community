@@ -16,7 +16,7 @@ export function UnderConstructionPage({ title, headingId, headingRef, hidden, ba
       <div className="under-construction-card">
         <div>
           <h1 id={headingId} ref={headingRef} tabIndex={-1}>{title}</h1>
-          <p>Em construção.</p>
+          <p>Abra um material da conversa para examiná-lo aqui.</p>
           {backLink && (
             <a className="under-construction-back" href={backLink.href}>
               <span aria-hidden="true">←</span> {backLink.label}

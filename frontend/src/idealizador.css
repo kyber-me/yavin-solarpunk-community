@@ -8,9 +8,7 @@
 .idealizador-card .eyebrow { color: var(--copper); }
 .idealizador-card h1 { margin: 18px 0; font: 700 clamp(46px, 8vw, 88px)/.9 var(--display); text-transform: uppercase; }
 .idealizador-card h1 em { color: var(--copper); font-style: normal; }
-.idealizador-card>p { max-width: 380px; color: var(--muted); line-height: 1.7; }
 .idealizador-card form { display: grid; gap: 10px; margin-top: 34px; }
 .idealizador-card label { font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .idealizador-card input { min-height: 52px; border: 1px solid var(--ink); padding: 12px 14px; background: white; }
 .idealizador-card .primary-button { justify-content: space-between; margin-top: 8px; }
-.idealizador-card small { display: block; margin-top: 28px; color: var(--muted); font-size: 10px; line-height: 1.5; }

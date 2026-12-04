@@ -47,7 +47,7 @@ export function ConversationComposer({ draft, mode, agentName, sending, readOnly
           </button>
         </div>
       </div>
-      <p className="connection-note"><span className="tiny-dot" />{meeting ? 'Reunião local · agentes ainda não conectados' : readOnly ? 'Envio indisponível' : sending ? 'Aguardando resposta…' : `Mensagens para ${agentName} pela API local`}</p>
+      {readOnly && <p className="connection-note">Envio indisponível.</p>}
     </form>
   );
 }

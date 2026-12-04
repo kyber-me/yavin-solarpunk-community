@@ -9,13 +9,12 @@ type Props = {
   error?: string;
   onRetry: () => void;
   emptyState: ReactNode;
-  historyNote: string;
   onOpenResearch: (messageId: string, materials: ResearchMaterial[], materialId: string) => void;
 };
 
 const time = (date: string) => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(date));
 
-export function ConversationHistory({ conversation, historyRef, loading, pendingResponse, error, onRetry, emptyState, historyNote, onOpenResearch }: Props) {
+export function ConversationHistory({ conversation, historyRef, loading, pendingResponse, error, onRetry, emptyState, onOpenResearch }: Props) {
   const { title, messages } = conversation;
   const firstMessageDate = messages[0]?.createdAt;
 
@@ -59,7 +58,6 @@ export function ConversationHistory({ conversation, historyRef, loading, pending
               </article>
             );
           })}
-          <p className="pending-note">{historyNote}</p>
         </>
       )}
       {pendingResponse && (

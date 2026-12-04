@@ -8,7 +8,7 @@ export function AdminPage({ headingId }: { headingId: string }) {
       <div className="admin-eyebrow">HARNESS / CLASSIFICAÇÃO 002</div>
       <h1 id={headingId} tabIndex={-1}>Agentes e <em>conhecimento.</em></h1>
       <p className="admin-lead">{classification.tarefa}</p>
-      <div className="admin-status"><span>AVALIAÇÃO PROVISÓRIA</span><span>Registrada em {recorded}</span></div>
+      <p className="admin-status">Registrada em {recorded}</p>
 
       <section className="admin-scores" aria-label="Notas da classificação">
         <div><span>COMPLEXIDADE</span><strong>{classification.complexidade}<small>/ 5</small></strong><p>{classification.justificativas.complexidade}</p></div>
@@ -20,6 +20,6 @@ export function AdminPage({ headingId }: { headingId: string }) {
         <section><h2>O que sustenta a nota</h2><ul>{classification.evidencias.map(item => <li key={item.arquivo}><code>{item.arquivo}</code><p>{item.observacao}</p></li>)}</ul></section>
         <section><h2>Pontos para o plano</h2><ol>{classification.incertezas.map(item => <li key={item}>{item}</li>)}</ol><div className="admin-decision"><strong>Diretrizes registradas</strong><p>Reset integral do banco, inclusive checkpoints. Notion como fonte principal; documentos locais como fallback quando estiver indisponível.</p><p>O reset ainda não foi executado.</p></div></section>
       </div>
-      <footer className="admin-footer"><span>Registro {classification.task_id} · Git {classification.revisao_git.slice(0, 7)}</span><span>Visualização local de um registro versionado. Acesso provisório pelo atelier.</span></footer>
+      <footer className="admin-footer"><span>Registro {classification.task_id} · Git {classification.revisao_git.slice(0, 7)}</span></footer>
   </main>;
 }

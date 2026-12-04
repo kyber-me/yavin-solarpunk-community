@@ -34,7 +34,6 @@ export function IdealizadorLoginPage() {
     <section className="idealizador-card">
       <span className="eyebrow">ACESSO RESERVADO</span>
       <h1 id="idealizador-login-title" ref={heading} tabIndex={-1}>Área do <em>Idealizador.</em></h1>
-      <p>Uma passagem provisória para a bancada de desenvolvimento.</p>
       <form onSubmit={submit}>
         <label htmlFor="idealizador-key">Palavra-chave</label>
         <input id="idealizador-key" type="password" autoComplete="current-password" value={key}
@@ -44,7 +43,6 @@ export function IdealizadorLoginPage() {
           {pending ? 'Verificando…' : 'Entrar'} <span aria-hidden="true">↗</span>
         </button>
       </form>
-      <small>Este acesso é um mecanismo provisório de desenvolvimento, não uma autenticação de produção.</small>
     </section>
   </main>;
 }

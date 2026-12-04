@@ -43,18 +43,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .wordmark { display: flex; align-items: center; gap: 10px; font-size: 30px; letter-spacing: -.08em; font-weight: 700; }
 .wordmark svg { width: 28px; height: 28px; margin-right: 4px; }
 .brand-period { margin-left: -8px; color: var(--copper); }
-.workspace-caption { font-size: 12px; color: var(--muted); border-left: 1px solid var(--line); padding-left: 26px; }
 .header-navigation { display: flex; height: 100%; gap: 30px; margin-left: auto; }
 .header-navigation a { display: flex; align-items: center; gap: 20px; font-size: 13px; border-bottom: 3px solid transparent; padding-top: 3px; }
 .header-navigation a[aria-current] { border-color: var(--ink); }
 .header-navigation a:hover { color: var(--action); }
-.preview-badge { font: 9px var(--mono); letter-spacing: .06em; border: 1px solid var(--line); padding: 8px 10px; }
 .workspace-rail { grid-column: 1; grid-row: 2; border-right: 1px solid var(--ink); display: flex; align-items: center; flex-direction: column; padding: 24px 8px; gap: 14px; background: var(--paper); }
 .workspace-rail>a { display: flex; align-items: center; justify-content: center; flex-direction: column; width: 70px; min-height: 70px; gap: 8px; font-size: 9px; color: var(--muted); border: 1px solid transparent; }
 .workspace-rail>a svg { width: 23px; height: 23px; }
 .workspace-rail>a[aria-current] { background: var(--solar); color: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
 .workspace-rail>a:hover { color: var(--action); }
-.rail-note { writing-mode: vertical-rl; transform: rotate(180deg); margin-top: auto; padding-top: 25px; font: 9px var(--mono); letter-spacing: .14em; color: var(--muted); }
 .eyebrow { font: 10px/1.6 var(--mono); letter-spacing: .06em; }
 .action-link, .primary-button { background: var(--action); color: white; border: 1px solid var(--action); display: inline-flex; align-items: center; justify-content: space-between; gap: 26px; padding: 16px 20px; font-size: 13px; font-weight: 500; min-height: 48px; }
 .action-link:hover, .primary-button:hover { background: var(--action-hover); }
@@ -69,7 +66,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .conversation-panel { min-height: 0; display: grid; grid-template-columns: 205px minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); margin: 20px; border: 1px solid var(--ink); border-top: 5px solid var(--copper); background: var(--paper); box-shadow: 5px 5px 0 #25282222; }
 .panel-header { grid-column: 1/-1; background: var(--panel); color: var(--paper); padding: 20px 26px; }
 .panel-eyebrow { font: 9px var(--mono); display: flex; align-items: center; gap: 8px; color: var(--muted-dark); }
-.panel-eyebrow>span:last-child { margin-left: auto; color: var(--solar); }
 .tiny-dot { width: 6px; height: 6px; display: inline-block; background: currentColor; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
 .panel-heading h1 { margin: 0; font: 600 clamp(29px,3vw,44px)/1 var(--display); text-transform: uppercase; }
@@ -129,7 +125,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .message-system header { color: #8f3021; }
 .message time { color: var(--muted); font-size: 9px; }
 .message p { font-size: 13px; line-height: 1.8; margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.pending-note { font-size: 10px; color: var(--muted); line-height: 1.7; padding: 8px 0 14px; }
 .pending-response { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 16px 0; padding: 10px 12px; background: var(--paper-deep); color: var(--ink); font-size: 12px; }
 .pending-response-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--copper); }
 @media (prefers-reduced-motion: no-preference) {
@@ -149,8 +144,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .send-button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: var(--action); color: white; flex-shrink: 0; }
 .send-button:not(:disabled):hover { background: var(--action-hover); }
 .send-button:disabled { background: #d6dacd; color: #666d5e; }
-.connection-note { font: 8px/1.7 var(--mono); color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; }
-.connection-note .tiny-dot { width: 4px; height: 4px; }
+.connection-note { font: 8px/1.7 var(--mono); color: var(--muted); text-align: center; margin: 10px 0 0; }
 .create-form { display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
 .create-form label { font-size: 11px; margin-top: 6px; }
 .create-form input { width: 100%; min-width: 0; padding: 10px 8px; border: 1px solid #7e8777; color: var(--ink); background: var(--paper); border-radius: 0; font-size: 12px; min-height: 44px; }
@@ -163,13 +157,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .no-meeting { margin: auto; padding: 30px; overflow: auto; }
 .no-meeting>svg { width: 36px; color: var(--copper); }
 .no-meeting h2 { font: 600 36px/1.1 var(--display); text-transform: uppercase; }
-.no-meeting p, .no-meeting small { font-size: 12px; color: var(--muted); line-height: 1.8; }
-.no-meeting small { display: block; margin-top: 22px; font-size: 10px; }
+.no-meeting p { font-size: 12px; color: var(--muted); line-height: 1.8; }
 
 @media(min-width:1600px) { .conversation-panel { grid-template-columns: 230px minmax(0,1fr); } .message-history { padding: 0 40px; } }
 @media(max-width:1100px) {
   .workspace-header { padding: 0 24px; gap: 24px; }
-  .workspace-caption { display: none; }
   .conversation-panel { grid-template-columns: 168px minmax(0,1fr); margin: 14px; }
   .panel-header { padding: 18px; }
   .mode-switch { flex-direction: column; padding: 8px; }
@@ -189,7 +181,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .workspace-header { height: 65px; min-height: 65px; padding: 0 18px; gap: 12px; }
   .wordmark { font-size: 26px; gap: 7px; }
   .wordmark svg { width: 22px; height: 22px; }
-  .preview-badge { display: none; }
   .header-navigation { gap: 16px; }
   .header-navigation a { font-size: 11px; gap: 4px; }
   .workspace-rail { display: none; }
