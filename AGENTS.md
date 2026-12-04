@@ -4,29 +4,23 @@ Este arquivo consolida o contexto operacional necessário para o Codex ou outra 
 agêntica retomar o desenvolvimento de Yavin. Ele não faz parte da base de conhecimento
 dos agentes da simulação.
 
-## Retomada atual — 02/12/2026
+## Retomada atual — 03/12/2026
 
 **Natureza:** orientação operacional de desenvolvimento.
-Leia o [ponto de retomada de 02/12](dev/retomada-2026-12-02.md) antes de propor
-trabalho. A rodada de componentização do frontend foi encerrada. Mapa e chat
-estão em `frontend/src/features/`. A skill `verificar-frontend-yavin` usa o
-[mapa de funcionalidades](frontend/verification/features/README.md) e o Ego Browser.
-Os grafos do frontend e da integração HTTP estão documentados em
-[`dev/graphs/README.md`](dev/graphs/README.md). As extrações restantes foram
-registradas como propostas no Notion. Confira o Git e os processos locais ao
-retomar. Para trabalho no backend, consulte também o registro de 30/11.
+Leia o [ponto de retomada de 03/12](dev/retomada-2026-12-03.md) antes de propor
+trabalho. A `main` inclui o indicador de resposta, o Laboratório em construção,
+a navegação do Harness no atelier e o histórico por thread. Um envio real a
+Silas pela SPA recuperou oito mensagens após recarregar, incluindo as seis
+antigas. O arquivamento no encerramento segue em proposta, sem classificação.
+Confira o Git e os processos locais antes de editar ou iniciar serviços.
 
-## Registro anterior — 30/11/2026
-
-**Natureza:** orientação operacional de desenvolvimento.
-Leia o [ponto de retomada de 30/11](dev/retomada-2026-11-30.md) antes de propor
-trabalho. O histórico por thread está em implementação parcial. A rota experimental
-`GET /threads/{thread_id}/messages` lê o checkpoint, e o presenter decodifica
-resultados de `web_search` associados por `tool_call_id`. As duas P0 sobre chamadas
-em mensagens de IA com texto e JSON malformado ficam para a próxima rodada.
-O registro detalha as validações e a divisão de trabalho discutida. A classificação
-do bloco de arquivamento ainda não começou. Confira o Git e os processos locais
-antes de iniciar serviços ou editar o backend.
+A skill `verificar-frontend-yavin` usa o
+[mapa de funcionalidades](frontend/verification/features/README.md) e o Ego Browser
+para guiar a navegação e observar armadilhas. As ligações entre cliente e API
+estão no [mapa de integração HTTP](dev/graphs/README.md#grafo-de-integração-http).
+Consulte [02/12](dev/retomada-2026-12-02.md) para a componentização e
+[30/11](dev/retomada-2026-11-30.md) para as duas P0 do presenter e a proposta de
+arquivamento.
 
 ## Registro anterior — 28/11/2026
 
@@ -317,11 +311,9 @@ em memória. A aba de reuniões informa indisponibilidade até haver persistênc
 
 O modelo visual aprovado é a estação científica descrita em
 [`frontend/sketches/laboratorio-v3.md`](./frontend/sketches/laboratorio-v3.md). O mapa usa ilustração 2D,
-grid isométrico, panning limitado e zoom de 65% a 100%. Conversas individuais já
-chamam a API local de Silas. Os checkpoints em PostgreSQL já tiveram recuperação
-verificada entre conexões; dois turnos reais por HTTP confirmaram continuidade.
-A recuperação das mensagens pela SPA foi verificada; envio real pelo compositor
-ainda não foi validado. Reuniões não criam registros locais.
+grid isométrico, panning limitado e zoom de 65% a 100%. A SPA já enviou um turno
+real a Silas pelo compositor e o recuperou do PostgreSQL ao recarregar.
+Reuniões não criam registros locais.
 
 A direção de produto continua sendo uma plataforma/atelier de investigação, não uma cidade
 virtual pronta. O centro da área de trabalho, o menu geral, a expansão do mapa e as
@@ -343,8 +335,9 @@ O registro está em `frontend/sketches/redesign-oficina-v2.md`. Foi verificada n
 e recebeu avaliação positiva do Idealizador quanto à força da identidade.
 O mapa também possui um modo expandido que mantém cabeçalho e menu lateral,
 inicia em 65% de zoom e retorna a 100% ao recolher. O chat também abre como
-drawer no mapa normal ou expandido; uma única instância preserva estado entre
-mapa e laboratório. No desktop o mapa continua interativo ao lado do chat.
+drawer no mapa normal ou expandido. O chat fica oculto no Laboratório e no
+Harness e preserva o estado ao voltar ao Território. No desktop o mapa continua
+interativo ao lado do chat.
 Comandos de agentes que produzam efeitos no mapa são uma possibilidade sugerida,
 sem contrato de backend ou execução implementados. Refinamentos continuam incrementais.
 
@@ -428,11 +421,11 @@ interface de execução definitiva.
 Os recursos de checkpoint e store são abertos por
 [`open_db_connections_helper.py`](backend/src/agents/infra/open_db_connections_helper.py)
 no `lifespan`. O serviço repassa o `PostgresSaver` e o `PostgresStore` para a
-composição do agente. O estado do grafo é persistido por `thread_id`. As tabelas
-de conversas e mensagens continuam no PostgreSQL. O envio atual grava o estado
-pelo checkpointer, e o frontend ainda consulta o histórico relacional. Veja a
-divergência de integração no ponto de retomada de 30/11. A política de conexões
-permanece provisória.
+composição do agente. O envio usa `conversation_id` e grava o estado no checkpoint
+da thread. A SPA consulta `GET /threads/{thread_id}/messages` ao abrir a conversa
+e após o envio. Só `404 CHECKPOINT_NOT_FOUND` aciona a rota relacional.
+A checagem de participação usa o `sender_id` informado na requisição.
+A política de conexões permanece provisória.
 
 ## Criação persistida de conversas — incremento de 07/11/2026
 
@@ -449,8 +442,8 @@ antes de acessar o repositório. O fluxo HTTP passou com PostgreSQL e checkpoint
 reais em banco descartável e modelo simulado, incluindo retomada e isolamento.
 O schema inicial já foi aplicado ao banco do projeto, preservando os 15 checkpoints
 anteriores. Dois turnos reais com reabertura das conexões confirmaram continuidade. O frontend
-exige `GET /agents`, criação confirmada por `POST /conversation/create` e
-`conversation_id` em `/conversation/talk`.
+exigia `GET /agents` e criação confirmada por `POST /conversation/create`.
+Para os contratos atuais, veja a retomada de 03/12.
 Por diretiva posterior do Idealizador, conversas locais antigas não são exibidas
 nem importadas: a chave legada do localStorage é removida ao abrir. Conversas e
 mensagens vêm do banco via API; rascunhos ficam apenas em memória. Reuniões estão
@@ -462,17 +455,19 @@ ULIDs puros, índice único da dupla normalizada com `LEAST`/`GREATEST` e `WHERE
 Antes da aplicação, o Idealizador confirmou que nenhum script intermediário havia
 sido aplicado e só existiam dados do checkpointer; os scripts foram substituídos pelo schema inicial único.
 A migração inicial foi aplicada ao banco do projeto sem alterar seus checkpoints.
-As consultas são `GET /conversations` por `sender_id` e
-`GET /conversations/{id}/messages`, com paginação e validação de participação.
+As consultas relacionais desse incremento são `GET /conversations` por
+`sender_id` e `GET /conversations/{id}/messages`, com paginação e validação
+de participação.
 
 ## Persistência de mensagens — incremento de 07/11/2026
 
 **Incremento de mensagens autorizado em 07/11/2026:** camada simples entregue com
 `Message` Pydantic (no DTO atual), `MessageRecord`, adaptador em
 `backend/src/services/helpers/message_mapper.py` e repositório síncrono. Reutiliza o pool de
-conversas com row factory por cursor. O serviço já grava entrada e resposta com
-autoria, UTC e verificação de participação e atividade. O fluxo passou com grafo
-simulado e com dois turnos reais. A migração inicial foi aplicada ao banco do projeto. Guia e limites em `backend/src/persistence`.
+conversas com row factory por cursor. Naquele incremento, o serviço gravava
+entrada e resposta na tabela relacional com autoria e horário em UTC. O fluxo
+passou com grafo simulado e dois turnos reais. Guia e limites em
+`backend/src/persistence`.
 
 ## Escopo da documentação de desenvolvimento
 

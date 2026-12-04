@@ -4,6 +4,12 @@
 
 **Natureza:** referência técnica e decisão de desenvolvimento, não memória da simulação.
 
+**Estado em 03/12/2026:** o envio atual grava o turno no checkpoint do LangGraph.
+A SPA consulta o histórico relacional se a rota por thread retornar
+`404 CHECKPOINT_NOT_FOUND`. A gravação relacional de cada turno descrita abaixo
+pertence ao incremento de 07/11. O arquivamento relacional no encerramento segue
+em discussão. [Retomada e proposta](../../../../../dev/retomada-2026-12-03.md#arquivamento-em-aberto).
+
 Data: 07/11/2026.
 Questão: persistir mensagens com adaptação explícita entre Pydantic e SQL.
 Opções consideradas: usar diretamente o modelo Pydantic na infraestrutura ou
@@ -14,16 +20,17 @@ Motivo: tornar visíveis os limites de validação, contexto de autoria e persis
 sem criar ORM, repositório genérico ou um segundo pool.
 O que continua aberto: política de novas tentativas, edição e exclusão.
 Histórico HTTP paginado e dois turnos com modelo real foram validados.
-Próximo passo: aprofundar tratamento de falhas e reconciliação; o serviço já integra
-o adaptador e o repositório, e o schema inicial foi aplicado sob aprovação.
+Próximo passo registrado em 07/11: aprofundar o tratamento de falhas e a
+reconciliação. Naquele incremento, o serviço integrava o adaptador e o
+repositório, e o schema inicial foi aplicado sob aprovação.
 
 ## Responsabilidades
 
-- `Message` em `src/types/dtos/chat_service_request.py`: modelo Pydantic existente,
+- `Message` em `src/types/dtos/send_message_service_request.py`: modelo Pydantic existente,
   com identidade, conteúdo e datas; timestamps agora exigem fuso, com criação em UTC.
 - `message_record.py`: dataclass imutável com os campos persistidos, incluindo
   `conversation_id` e `sender_id`. Não depende de Pydantic nem valida tipos automaticamente.
-- `src/services/message_mapper.py`: `message_to_record` acrescenta o contexto da
+- `src/services/helpers/message_mapper.py`: `message_to_record` acrescenta o contexto da
   conversa e autoria; `message_from_record` reconstrói o modelo e preserva ID e datas.
   O contexto permanece disponível no registro, não é incorporado ao `Message` atual.
 - `message_repository.py`: grava e consulta registros; não conhece DTO, HTTP ou agente.
@@ -52,11 +59,11 @@ exclusão física direta. Não há exclusão em cascata.
 não foram criados métodos de edição ou exclusão. A camada não verifica atividade
 ou participação na conversa: o serviço deve validar essas regras antes de gravar.
 
-## Exemplo de adaptação já usada pelo serviço
+## Exemplo de adaptação para gravação relacional
 
 ```python
-from src.infra.db.relational.message_repository import PostgresMessageRepository
-from services.helpers.message_mapper import message_to_record
+from src.persistence.db.relational.message_repository import PostgresMessageRepository
+from src.services.helpers.message_mapper import message_to_record
 from src.types.dtos.send_message_service_request import Message
 
 # conversation e sender_id precisam ter sido validados pelo serviço.
@@ -72,9 +79,9 @@ saved = repository.create(record)
 Essas operações síncronas devem executar fora do event loop. Cada operação devolve
 a conexão antes de retornar. Não envolver a chamada a Silas em uma transação aberta.
 Persistir uma mensagem não a insere no checkpoint do agente, nem o contrário.
-O serviço grava a entrada antes de chamar o agente; se a chamada falhar, a entrada
-permanece no banco. Ainda não há política de reenvio ou reconciliação: mensagens
-e checkpoints não são uma transação única.
+No fluxo de 07/11, o serviço gravava a entrada antes de chamar o agente. Se a
+chamada falhasse, a entrada permanecia na tabela relacional. A política de
+reenvio e reconciliação ficou em aberto naquele incremento.
 
 ## Verificação
 

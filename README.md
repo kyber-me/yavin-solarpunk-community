@@ -105,16 +105,14 @@ Yavin está em desenvolvimento experimental. O repositório já reúne:
 
 - Uma interface de laboratório com mapa ilustrado, navegação, modo expandido e
   chat recolhível integrado ao mapa.
-- Conversas individuais com Silas por uma API local, com conversas e mensagens
-  persistidas em PostgreSQL e históricos recuperados do servidor.
-- Checkpoints do agente em PostgreSQL, permitindo recuperar o estado de uma
-  conversa pelo seu `thread_id` entre execuções.
+- Conversas individuais com Silas por uma API local. O PostgreSQL guarda o
+  registro da conversa e os checkpoints do agente associados ao `thread_id`.
 - Uma base documental em Markdown com registros da fundação, referências culturais,
   identidade do agente e orientação da pesquisa.
 
-A criação persistida e a recuperação de histórico estão integradas. Dois turnos
-reais com Silas confirmaram continuidade após reabrir as conexões; a interface
-recupera do banco as mensagens ao recarregar. Rascunhos existem só durante a sessão.
+A criação persistida e a recuperação de histórico estão integradas. Em um teste
+pela interface, um turno real com Silas reapareceu após recarregar a página,
+junto às seis mensagens anteriores. Rascunhos existem só durante a sessão.
 Reuniões aguardam persistência. Simulações energéticas, execução multiagêntica e
 comandos que alterem o mapa permanecem possibilidades futuras.
 
@@ -141,9 +139,10 @@ recursos do painel.
 | Conhecimento documental | Markdown versionado, com recuperação via Qdrant e embeddings da NVIDIA. |
 | Ambiente Python | Dependências e execução gerenciadas com `uv`. |
 
-A arquitetura está evoluindo com o protótipo. Os checkpoints preservam o estado do
-grafo; conversas e mensagens do domínio têm tabelas próprias. O frontend consulta
-esses registros pela API, sem histórico em armazenamento local do navegador.
+O frontend consulta o checkpoint mais recente pela API ao abrir a conversa
+e após cada tentativa de envio. Quando a API informa que a thread ainda não
+tem checkpoint, a interface consulta a tabela relacional de mensagens para
+recuperar registros antigos. O histórico fica no servidor.
 
 ### Execução local
 

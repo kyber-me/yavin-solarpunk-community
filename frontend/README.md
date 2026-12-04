@@ -103,13 +103,16 @@ npm test
 npm run build
 ```
 
-Onze testes do frontend e build aprovados. Testes HTTP e PostgreSQL descartável
-cobrem leitura, paginação, isolamento, recarga e rejeição de acesso. Com Ego Browser,
-verificados no ambiente real: quatro mensagens do banco após recarregar, remoção de
-entrada local antiga, reuniões bloqueadas e retomada pelo conflito `409`.
-A migração inicial foi aplicada com preservação dos 15 checkpoints anteriores;
-dois turnos reais com Silas recuperaram contexto após reabrir as conexões.
-Evidência em `../dev/local/silas_test_responses`.
+Os 13 testes do frontend e o build passaram. A verificação com API simulada
+cobriu abertura da conversa, atualização após sucesso ou falha no envio,
+fallback relacional e troca de conversa durante o envio.
+[Registro da verificação simulada](verification/runs/2026-12-02-historico-por-thread.md).
+
+Em 03/12, um envio real pelo Ego Browser usou Silas e o PostgreSQL do projeto.
+Após recarregar, o chat exibiu oito mensagens do checkpoint, incluindo as seis
+que também existiam na tabela relacional. A conversa consultada era a única
+listada para o Idealizador e não exercitou sobreposição parcial.
+[Registro da verificação real](verification/runs/2026-12-03-historico-thread-silas-postgresql.md).
 
 ## Mapa e acessibilidade
 
