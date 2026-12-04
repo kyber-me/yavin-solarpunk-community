@@ -1,4 +1,4 @@
-import type { HistoryMessage } from './conversations';
+import type { HistoryMessage, ResearchMaterial } from './conversations';
 
 export type AgentOption = { id: string; name: string; public_description: string | null };
 export type ConversationMetadata = { conversation_id: string; thread_id: string; participant_id: string; created_at: string; title: string };
@@ -162,6 +162,65 @@ function checkpointText(content: unknown): string {
   }).join('');
 }
 
+function researchMaterials(refs: unknown): ResearchMaterial[] {
+  const materials = new Map<string, ResearchMaterial>();
+  if (!Array.isArray(refs)) return [];
+
+  for (const value of refs) {
+    const ref = object(value);
+    if (!ref || typeof ref.tool_call_id !== 'string' || typeof ref.query !== 'string') continue;
+
+    const query = ref.query.trim();
+    const queries = query ? [query] : [];
+    if (ref.name === 'get_base_knowledge' && typeof ref.results === 'string' && ref.results.trim()) {
+      const id = `knowledge:${ref.tool_call_id}`;
+      materials.set(id, {
+        id,
+        title: 'Trechos da base de conhecimento',
+        origin: 'Base de conhecimento',
+        content: ref.results,
+        queries,
+      });
+    } else if (ref.name === 'web_search' && Array.isArray(ref.results)) {
+      for (const value of ref.results) {
+        const source = object(value);
+        if (!source || typeof source.url !== 'string' || typeof source.title !== 'string'
+          || typeof source.content !== 'string' || !source.title.trim()) continue;
+
+        let url: URL;
+        try {
+          url = new URL(source.url);
+        } catch {
+          continue;
+        }
+        if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+
+        const id = url.href;
+        const rawContent = typeof source.raw_content === 'string' && source.raw_content.trim()
+          ? source.raw_content
+          : undefined;
+        const existing = materials.get(id);
+        if (existing) {
+          if (query && !existing.queries.includes(query)) existing.queries.push(query);
+          if (rawContent) existing.rawContent ??= rawContent;
+        } else {
+          materials.set(id, {
+            id,
+            title: source.title,
+            origin: 'Pesquisa web',
+            url: url.href,
+            content: source.content,
+            ...(rawContent ? { rawContent } : {}),
+            queries: [...queries],
+          });
+        }
+      }
+    }
+  }
+
+  return [...materials.values()];
+}
+
 export async function listMessages(conversationId: string, threadId: string, signal?: AbortSignal): Promise<HistoryMessage[]> {
   const query = new URLSearchParams({ sender_id: SENDER_ID });
   const operationSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000);
@@ -182,7 +241,12 @@ export async function listMessages(conversationId: string, threadId: string, sig
     const content = checkpointText(item.content);
     if (!content.trim()) continue;
     if (typeof item.id !== 'string' || !item.id.trim()) throw new Error('A API retornou uma mensagem inválida.');
-    messages.push({ id: item.id, content, kind: item.type === 'human' ? 'user' : 'agent' });
+    const message: HistoryMessage = { id: item.id, content, kind: item.type === 'human' ? 'user' : 'agent' };
+    if (message.kind === 'agent') {
+      const materials = researchMaterials(item.refs);
+      if (materials.length) message.materials = materials;
+    }
+    messages.push(message);
   }
   return messages;
 }

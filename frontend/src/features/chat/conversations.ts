@@ -1,5 +1,21 @@
 export type Mode = 'conversation' | 'meeting';
-export type HistoryMessage = { id: string; content: string; createdAt?: string; kind: 'user' | 'agent' };
+export type ResearchMaterial = {
+  id: string;
+  title: string;
+  origin: 'Pesquisa web' | 'Base de conhecimento';
+  url?: string;
+  content: string;
+  rawContent?: string;
+  queries: string[];
+};
+
+export type HistoryMessage = {
+  id: string;
+  content: string;
+  createdAt?: string;
+  kind: 'user' | 'agent';
+  materials?: ResearchMaterial[];
+};
 export type Message = HistoryMessage & { author: string };
 export type Conversation = {
   id: string;

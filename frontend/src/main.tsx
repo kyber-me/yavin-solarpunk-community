@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ConversationPanel } from './features/chat/ConversationPanel';
+import { ResearchPage, type ResearchSelection } from './features/research/ResearchPage';
 import { MapView } from './features/map/MapView';
 import { Arrival } from './components/Arrival';
 import { VisitorMap } from './components/VisitorMap';
@@ -32,6 +33,7 @@ function Workspace({ route }: { route: WorkspaceRoute | null }) {
   const inHarness = route === 'harness';
   const [mapExpanded, setMapExpanded] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [research, setResearch] = useState<ResearchSelection>();
   const [silasChatRequest, setSilasChatRequest] = useState(0);
   const chatButton = useRef<HTMLButtonElement>(null);
   const previousChatOpen = useRef(false);
@@ -86,7 +88,9 @@ function Workspace({ route }: { route: WorkspaceRoute | null }) {
       }
     }}>
       <MapView hidden={!inMap} headingRef={mapHeading} expanded={mapExpanded} onToggleExpanded={() => setMapExpanded(value => !value)} chatOpen={chatOpen} onToggleChat={() => setChatOpen(value => !value)} chatButtonRef={chatButton} onOpenSilasChat={() => { setChatOpen(true); setSilasChatRequest(value => value + 1); }} />
-      <UnderConstructionPage
+      {research ? (
+        <div hidden={!inLaboratory}><ResearchPage headingId={laboratoryHeadingId} research={research} /></div>
+      ) : <UnderConstructionPage
         title="Laboratório"
         headingId={laboratoryHeadingId}
         hidden={!inLaboratory}
@@ -97,10 +101,14 @@ function Workspace({ route }: { route: WorkspaceRoute | null }) {
           height: 1199,
         }}
         backLink={{ href: '#/mapa', label: 'Voltar ao território' }}
-      />
+      />}
       {inHarness && <AdminPage headingId={harnessHeadingId} />}
       <div id="conversation-surface" className="conversation-surface" hidden={!inMap || !chatOpen}>
-        <ConversationPanel silasChatRequest={silasChatRequest} drawer onCollapse={() => setChatOpen(false)} />
+        <ConversationPanel silasChatRequest={silasChatRequest} drawer onCollapse={() => setChatOpen(false)}
+          onOpenResearch={selection => {
+            setResearch(selection);
+            window.location.hash = '#/laboratorio';
+          }} />
       </div>
     </div>
   </div>;

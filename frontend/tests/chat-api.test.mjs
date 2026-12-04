@@ -149,3 +149,36 @@ test('thread errors and malformed history are reported without a relational fall
   await assert.rejects(listMessages(info.conversation_id, info.thread_id), /mensagem inválida/);
   assert.equal(fetch.mock.calls.length, 3);
 });
+
+test('thread history attaches normalized web and knowledge materials to their response', async t => {
+  const source = { title: 'Manual solar', url: 'https://example.org/manual', content: 'Trecho web' };
+  const fallbackSource = { ...source, url: 'https://example.org/outro', content: 'Outro trecho web' };
+  const extracted = 'Texto extraído\n\nSegundo parágrafo';
+  t.mock.method(globalThis, 'fetch', async () => reply(200, { data: [
+    { id: 'a1', type: 'ai', content: 'Resposta', refs: [
+      { tool_call_id: 'web-1', name: 'web_search', query: 'energia', results: [
+        { ...source, raw_content: null }, { ...fallbackSource, raw_content: '  \n' },
+      ] },
+      { tool_call_id: 'web-2', name: 'web_search', query: 'baterias', results: [
+        { ...source, raw_content: extracted }, { ...source, url: 'javascript:alert(1)' },
+      ] },
+      { tool_call_id: 'base', name: 'get_base_knowledge', query: 'projeto', results: 'Trecho A\n\nTrecho B' },
+      { tool_call_id: 'invalid', name: 'web_search', query: 'outra', results: 'inválido' },
+    ] },
+    { id: 'a2', type: 'ai', content: 'Outra resposta' },
+  ] }));
+
+  const [first, second] = await listMessages(info.conversation_id, info.thread_id);
+  assert.deepEqual(first.materials, [
+    { ...source, id: source.url, origin: 'Pesquisa web', rawContent: extracted, queries: ['energia', 'baterias'] },
+    { ...fallbackSource, id: fallbackSource.url, origin: 'Pesquisa web', queries: ['energia'] },
+    {
+      id: 'knowledge:base',
+      title: 'Trechos da base de conhecimento',
+      origin: 'Base de conhecimento',
+      content: 'Trecho A\n\nTrecho B',
+      queries: ['projeto'],
+    },
+  ]);
+  assert.equal(second.materials, undefined);
+});

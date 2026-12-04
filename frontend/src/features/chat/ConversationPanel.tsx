@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { discardLocalHistory, type Conversation, type HistoryMessage, type Mode } from './conversations';
 
+import type { ResearchSelection } from '../research/ResearchPage';
 import silasAvatar from '../../assets/silas-avatar.png';
 import { ConversationComposer } from './ConversationComposer';
 import { ConversationHistory } from './ConversationHistory';
@@ -23,7 +24,14 @@ function AgentPortrait({ name, className = '' }: { name: string; className?: str
     : <span className={`agent-monogram ${className}`} aria-label={name}>{name.slice(0, 1).toLocaleUpperCase()}</span>;
 }
 
-export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest = 0 }: { drawer?: boolean; onCollapse?: () => void; silasChatRequest?: number }) {
+type Props = {
+  drawer?: boolean;
+  onCollapse?: () => void;
+  silasChatRequest?: number;
+  onOpenResearch: (research: ResearchSelection) => void;
+};
+
+export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest = 0, onOpenResearch }: Props) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [warning, setWarning] = useState('');
   const [listLoading, setListLoading] = useState(true);
@@ -243,6 +251,12 @@ export function ConversationPanel({ drawer = false, onCollapse, silasChatRequest
       <ConversationHistory
         conversation={active}
         historyRef={history}
+        onOpenResearch={(messageId, materials, materialId) => onOpenResearch({
+          id: JSON.stringify([active.threadId, messageId]),
+          title: active.title,
+          materials,
+          materialId,
+        })}
         loading={historyLoadingId === active.id}
         pendingResponse={generating ? `${agentName} está preparando uma resposta…` : undefined}
         error={historyError?.id === active.id ? historyError.message : undefined}
