@@ -9,56 +9,105 @@ from src.services.runners.langchain.checkpoint_dto import CheckpointMessageDto
 
 LOG = logging.getLogger(__name__)
 
-def present_thread_history(checkpoint_messages: dict[str, Any]) -> list[CheckpointMessageDto]:
-    filtered_messages: list[dict[str, Any]] = []
+def present_thread_history(checkpoint_messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
-    content_adapter = TypeAdapter(ContentWrapper)
-    tool_calls: dict[str, str] = {}
+    filtered_messages: list[dict[str, Any]] = []
+    tool_calls_mapper: dict[str, dict[str, Any]] = {}
+    ai_round = []
     for m in checkpoint_messages:
 
-        # The content can be a string or a dictionary
-        # The intention of the code below is to verify if content is a valid string
-        # Because if it is a string, and it is not valid, it means that the message
-        # is much likely to be a TOOL CALL message
-        content: str | ContentWrapper = m['content']
+        # O 'content' da mensagem pode ser uma string ou um dicionário
+        # A função do código abaixo é verificar se este conteúdo
+        # é uma ‘string’ válida, porque se for uma ‘string’ e for inválida,
+        # isso significa que provavelmente é uma mensagem de 'tool'
+        # content: str | ContentWrapper = m['content']
         if m['type'] == 'ai':
-            is_tool_call_message = isinstance(content, str) and not content.strip()
-            if is_tool_call_message:
 
-                # print("TOOL CALL: ", m)
+            # 1. Garante que existe uma propriedade 'tool_calls'
+            if "tool_calls" in m:
+                # 1.1. Verifica se há chamadas para 'tools'
+                tool_calls: list = m['tool_calls']
+                if len(tool_calls) > 0:
 
-                calls: list | None = m.get('tool_calls', None)
-                if calls:
-                    for c in calls:
-                        tool_calls[c['id']] = c['name']
+                    # 1.2. Caso haja, cria um objeto para cada chamada.
+                    # Posteriormente esses objetos serão preenchidos com
+                    # o resultado dessas chamadas usando a associação por
+                    # ‘id’ único
 
-                continue
-            filtered_messages.append(m)
-        if m['type'] == 'human':
+                    # — > Agentes criam mensagens que representam
+                    # 'tool calls' internamente. Essas mensagens possuem
+                    # uma propriedade chamada 'tool_calls' que é um array
+                    # de ferramentas que serão usadas para concluir uma
+                    # determinada tarefa. Cada ‘item’ do array representa
+                    # uma chamada que será feita, com seu nome e tipo,
+                    # ainda sem os resultados; é o plano de execução do agente.
+                    for tool_call in tool_calls:
+                        t = {
+                            "tool_call_id": tool_call['id'],
+                            "query": tool_call['args']['query'],
+                            "name": tool_call['name'],
+                            # "results": [] {"title", "url", "content"}
+
+                            # "agent": m["name"],
+                            # "type": tool_call["type"]
+                        }
+
+                        tool_calls_mapper[t['tool_call_id']] = t
+
+            content: str = m['content']
+            if len(content.strip()):
+                message = {
+                    "id": m['id'],
+                    "content": content,
+                    "type": m['type'],
+                    "name": m['name'],
+                }
+
+                if len(ai_round) > 0:
+                    # t = {
+                    #     "tool_call_id": tool_call['id'],
+                    #     "query": tool_call['args']['query']
+                    #     "results": [] {"title", "url", "content"}
+                    # }
+                    message['refs'] = ai_round
+                    ai_round = []
+
+                filtered_messages.append(message)
+
+            # filtered_messages.append({ "id": m['id'], })
+        elif m['type'] == 'human':
             # filtered_messages.append(CheckpointMessageDto(**m))
-            filtered_messages.append(m)
-        if m['type'] == 'tool':
-            try:
-                print("TOOL CALLS: ", tool_calls)
+            message = {
+                "id": m['id'],
+                "content": m['content'],
+                "type": m['type'],
+                "name": m['name'],
+                "refs": []
+            }
+            filtered_messages.append(message)
+        elif m['type'] == 'tool':
+            if "tool_call_id" in m:
+                tool_call_parent = tool_calls_mapper.get(m['tool_call_id'])
+                if not tool_call_parent:
+                    raise ValueError(f"tool_call_id:{m['tool_call_id']} not exist")
 
-                call_name = tool_calls.get(m['tool_call_id'])
-                if call_name:
+                tool_name = tool_call_parent['name']
+                if tool_name == "web_search":
+                    content_json = json.loads(m['content'])
+                    print("query: ", content_json['query'])
+                    # [title, url, content]
+                    results: list[dict[str, str]] = content_json['results']
+                    tool_call_parent['results'] = results
+                    # for r in results:
+                    #     print(r)
+                elif tool_name == "get_base_knowledge":
+                    tool_call_parent['results'] = m['content']
+                    print("is knowledge_base")
 
-                    # print("Call name: ", call_name)
-
-                    if call_name == "web_search":
-                        # m['content'] = ContentWrapper(**m['content'])
-                        json_content = json.loads(m['content']) # Transformou em um `dict`
-                        content: ContentWrapper = content_adapter.validate_python(json_content, extra="ignore")
-                        m['content'] = content
-
-                filtered_messages.append(m)
-            except ValidationError as e:
-                LOG.error(e)
-                raise e
-
-        # if 'tool_call_id' in m:
-        #     print(m['tool_call_id'], end="\n\n")
+                # Aponta para o endereço de 't'
+                ai_round.append(tool_call_parent)
+            else:
+                raise ValueError("Unknown type")
 
 
     return filtered_messages

@@ -31,7 +31,7 @@ class CheckpointNotFoundError(Exception):
 # Poderá haver um TTL de conversa e um TTL de thread. Conversas são definitivamente encerradas e threads
 # são sumarizadas/ alteradas. Poderão ser reutilizadas, mas não terão toda a informação disponível da
 # thread original.
-def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: str | None = None) -> dict[str, Any]:
+def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: str | None = None) -> list[dict[str, Any]]:
     checkpointer: PostgresSaver = request.app.state.checkpointer
     config = {
         "configurable": {
@@ -52,7 +52,7 @@ def list_messages_by_thread_id(request: Request, thread_id: str, checkpoint_id: 
     try:
         checkpoint_messages = checkpoint_tuple.checkpoint["channel_values"].get("messages", [])
         # messages: list[CheckpointMessageDto] = [m.model_dump(exclude=["additional_kwargs", "response_metadata", "usage_metadata"]) for m in checkpoint_messages]
-        messages: dict[str, Any] = [
+        messages: list[dict[str, Any]] = [
             m.model_dump(exclude=["additional_kwargs", "response_metadata", "usage_metadata"]) for m in
             checkpoint_messages]
 

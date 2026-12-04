@@ -159,6 +159,7 @@ async def conversation_messages_by_thread_id(
         result = await run_in_threadpool(list_messages_by_thread_id, request, thread_id, checkpoint_id)
         presentation = present_thread_history(result)
         return ApiResponse(data=presentation)
+        # return ApiResponse(data=result)
     except AppError:
         raise
     except CheckpointNotFoundError as exc:
