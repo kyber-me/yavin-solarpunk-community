@@ -7,7 +7,7 @@ O usuário pode abrir e recolher o painel de conversas no mapa do atelier, no mo
 - `chat-abrir` — abre o painel pelo botão **Conversar** e transfere o foco para o título.
 - `chat-recolher` — recolhe o painel com `Escape`, **Fechar chat** ou o próprio botão **Conversar** e devolve o foco ao controle no mapa.
 - `chat-silas` — abre o painel direto para uma conversa disponível com Silas ou para o formulário de criação com preferência por ele.
-- `chat-laboratorio` — o Laboratório exibe “Em construção” e preserva o painel e o rascunho ao voltar ao mapa.
+- `chat-laboratorio` — o Laboratório orienta a abrir um material da conversa antes da primeira seleção e preserva o painel e o rascunho ao voltar ao mapa.
 - `chat-historico-thread` — carrega o histórico por thread ao selecionar uma conversa e atualiza o painel após o envio.
 - `chat-chamada-editorial` — oculta **Abrir conversas** enquanto o chat está aberto e restaura o link ao recolher o painel no mapa normal. O bloco editorial permanece visível nesse modo.
 
@@ -35,7 +35,7 @@ Para verificar `chat-chamada-editorial` e `chat-laboratorio` no desktop, parta d
 | Ação na interface | Resultado esperado |
 | --- | --- |
 | Localize **Abrir conversas** e abra o chat. | O link some. O bloco **Oficina de futuros possíveis**, seu texto e o painel de conversas ficam visíveis. |
-| Com o chat aberto, ative **Laboratório** na navegação principal. | A rota muda para `#/laboratorio`, aparece “Em construção” e o foco vai para o título **Laboratório**. O mapa e o painel ficam ocultos. |
+| Com o chat aberto, ative **Laboratório** na navegação principal. | A rota muda para `#/laboratorio`, aparece a orientação para abrir um material da conversa e o foco vai para o título **Laboratório**. O mapa e o painel ficam ocultos. |
 | Ative **Voltar ao território**. | A rota volta a `#/mapa`, com o chat ainda aberto e o link editorial oculto. |
 | Recolha o chat com `Escape`. Repita a abertura e o recolhimento com **Fechar chat** e com **Recolher chat**. | **Abrir conversas** reaparece a cada fechamento. O foco retorna a **Abrir chat**. |
 | Expanda o mapa com o chat recolhido e depois volte ao mapa normal. | O bloco editorial inteiro fica oculto no mapa expandido e reaparece com o link no mapa normal. |
@@ -54,6 +54,17 @@ Use conversas de teste e uma API com o contrato por thread para conferir estes c
 | Envie uma mensagem com a API de teste. | O painel consulta a thread após o envio e exibe a resposta recuperada do checkpoint. |
 | Simule uma falha após persistir a mensagem do usuário. | O painel mostra o erro e recupera a mensagem gravada. |
 | Abra uma conversa cujo histórico devolva `403`. | A conversa deixa de ficar disponível. A interface não consulta o histórico relacional nesse caso. |
+
+## Materiais da resposta
+
+Com um histórico que devolve `refs`, abra os materiais recolhíveis de uma resposta do agente. Selecione um material ou use **Abrir no Laboratório**.
+
+| Ação na interface | Resultado esperado |
+| --- | --- |
+| Abra um material de pesquisa web. | O Laboratório mostra o trecho, o link da fonte e as consultas que retornaram a mesma URL. |
+| Selecione os trechos da base de conhecimento. | O Laboratório mostra o texto recuperado e a consulta. |
+| Anote um material e alterne entre dois materiais. | Cada material conserva suas próprias anotações até recarregar a página. |
+| Use **Voltar à conversa**. | O chat e a resposta de origem continuam abertos. |
 
 ## Armadilhas
 
