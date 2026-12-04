@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pesquisa no chat e no Laboratório · Mock Yavin</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #252822;
+      background: #eae7de;
+      --paper: #f8f6ef;
+      --line: #c6c7ba;
+      --muted: #565e53;
+      --green: #28594f;
+      --solar: #f4d454;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, h3, p { margin: 0; }
+    p { line-height: 1.55; }
+    a { color: var(--green); text-underline-offset: .2em; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #a44d30; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px clamp(16px, 5vw, 64px); border-bottom: 1px solid; background: var(--paper); }
+    .wordmark { font-size: 24px; font-weight: 850; letter-spacing: -.06em; }
+    nav { display: flex; gap: 14px; }
+    nav a { display: inline-block; padding: 8px; text-decoration: none; }
+    nav a[aria-current] { background: var(--solar); color: inherit; box-shadow: 2px 2px currentColor; }
+    .mock { margin-left: auto; }
+    .meta { color: var(--muted); font-size: .83rem; }
+    main { max-width: 1440px; margin: auto; padding: clamp(12px, 3vw, 38px); }
+    .territory { display: grid; grid-template-columns: 1fr minmax(320px, 460px); min-height: 74vh; background: var(--paper); border: 1px solid; box-shadow: 5px 5px #25282224; }
+    .landscape { min-height: 290px; padding: 20px; display: flex; align-items: end; background: #596f48 url('../public/images/yavin-chegada-v1.png') center / cover; }
+    .map-caption { background: var(--paper); border: 1px solid; padding: 10px 16px; font-weight: 700; }
+    .chat { border-left: 1px solid; }
+    .chat-header { background: #282d28; color: var(--paper); display: flex; align-items: center; gap: 12px; padding: 18px 22px; }
+    .chat-header img { width: 38px; height: 38px; object-fit: cover; image-rendering: pixelated; background: var(--solar); }
+    .chat-header h1 { font-size: 1.35rem; }
+    .thread { display: grid; gap: 18px; padding: clamp(14px, 2.4vw, 26px); }
+    .message { border-left: 3px solid var(--green); padding: 12px 14px; background: white; }
+    .operator { background: #eae7de; border-color: #a44d30; }
+    .message p { margin-top: 6px; }
+    .quick { margin-top: 12px; border: 1px solid var(--line); background: var(--paper); }
+    summary { cursor: pointer; padding: 10px 12px; font-weight: 650; }
+    .materials { margin: 0; list-style: none; padding: 0 12px; }
+    .materials li { padding: 10px 0; border-top: 1px solid var(--line); }
+    .materials p { margin: 3px 0 0; font-size: .85rem; }
+    .action { display: inline-block; padding: 9px 12px; border: 1px solid var(--green); background: var(--green); color: white; text-decoration: none; font-weight: 650; }
+    .open-lab { margin: 12px; }
+    .lab { background: var(--paper); border: 1px solid; box-shadow: 5px 5px #25282224; }
+    .lab-header { padding: clamp(18px, 3vw, 34px); border-bottom: 1px solid; }
+    .lab-header h1 { font-size: clamp(1.75rem, 4vw, 3rem); letter-spacing: -.05em; margin: 4px 0 10px; }
+    .lab-body { display: grid; grid-template-columns: minmax(230px, .8fr) minmax(0, 1.8fr); }
+    .lab-list { border-right: 1px solid var(--line); padding: 20px; }
+    .lab-list h2 { font-size: 1rem; margin-bottom: 10px; }
+    .lab-list button { display: block; width: 100%; text-align: left; padding: 12px; background: transparent; border: 1px solid var(--line); margin-bottom: 6px; color: inherit; }
+    .lab-list button[aria-pressed=true] { background: #f8e7a0; border-color: #252822; }
+    .lab-list button span { display: block; margin-top: 4px; }
+    .analysis { padding: clamp(18px, 4vw, 40px); }
+    .analysis h2 { margin: 4px 0 16px; }
+    .analysis h3 { margin: 20px 0 6px; font-size: 1rem; }
+    .analysis ul { margin: 0; padding-left: 20px; }
+    blockquote { border-left: 3px solid var(--green); margin: 0; padding: 10px 14px; background: white; line-height: 1.6; }
+    label { display: block; font-weight: 700; margin: 22px 0 6px; }
+    textarea { width: 100%; min-height: 110px; padding: 10px; resize: vertical; display: block; margin-bottom: 6px; }
+    @media (max-width: 740px) {
+      .mock { margin-left: 0; }
+      .territory, .lab-body { grid-template-columns: 1fr; }
+      .landscape { min-height: 155px; }
+      .chat { border-left: 0; border-top: 1px solid; }
+      .lab-list { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <span class="wordmark">☀ YAVIN</span>
+    <nav aria-label="Atelier">
+      <a id="nav-chat" href="#conversa">Território</a>
+      <a id="nav-lab" href="#laboratorio">Laboratório</a>
+    </nav>
+    <p class="meta mock">Mock interativo · materiais fictícios</p>
+  </header>
+  <main>
+    <section id="conversa" class="territory" aria-labelledby="chat-title">
+      <div class="landscape"><span class="map-caption">Território</span></div>
+      <section class="chat">
+        <header class="chat-header">
+          <img src="../src/assets/silas-avatar.png" alt="">
+          <h1 id="chat-title" tabindex="-1">Conversa com Silas</h1>
+        </header>
+        <div class="thread">
+          <article class="message operator">
+            <strong>Idealizador</strong>
+            <p>Que alternativas podemos investigar para manter a estação alimentada depois do pôr do sol?</p>
+          </article>
+          <article class="message">
+            <strong>Silas</strong>
+            <p>Eu começaria pelo consumo noturno da estação. Com esse perfil em mãos, podemos comparar a autonomia de uma bateria com a possibilidade de deslocar algumas cargas para o dia.</p>
+            <details class="quick">
+              <summary>Pesquisa web · 3 materiais</summary>
+              <ul id="quick-list" class="materials"></ul>
+              <a class="action open-lab" href="#laboratorio">Abrir no Laboratório ↗</a>
+            </details>
+          </article>
+        </div>
+      </section>
+    </section>
+    <section id="laboratorio" class="lab" aria-labelledby="lab-title" hidden>
+      <header class="lab-header">
+        <p class="meta">Laboratório / Pesquisa web</p>
+        <h1 id="lab-title" tabindex="-1">Energia para a estação à noite</h1>
+        <a href="#conversa">← Voltar à conversa com Silas</a>
+      </header>
+      <div class="lab-body">
+        <aside class="lab-list" aria-labelledby="materials-title">
+          <h2 id="materials-title">Materiais encontrados</h2>
+          <div id="source-picker"></div>
+        </aside>
+        <article class="analysis" aria-labelledby="source-title">
+          <p id="source-origin" class="meta"></p>
+          <h2 id="source-title"></h2>
+          <h3>Trecho retornado</h3>
+          <blockquote id="source-excerpt"></blockquote>
+          <h3>Encontrado nas consultas</h3>
+          <ul id="source-queries"></ul>
+          <label for="notes">Anotações sobre o material</label>
+          <textarea id="notes" aria-describedby="note-scope" placeholder="Registre uma hipótese ou um ponto para verificar"></textarea>
+          <p class="meta" id="note-scope">Disponíveis até recarregar o mock.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>
+    const materials = [
+      {
+        title: 'Dimensionamento de baterias em sistemas isolados',
+        origin: 'Caderno técnico',
+        summary: 'Estimativas de autonomia a partir do consumo noturno.',
+        excerpt: 'Levante a energia consumida no período sem geração e separe as cargas essenciais das cargas que podem ser adiadas. Compare esse consumo com a capacidade utilizável da bateria e considere as perdas de conversão.',
+        queries: ['baterias para sistemas solares isolados', 'redução de demanda noturna em microrredes'],
+      },
+      {
+        title: 'Gestão de cargas em microrredes solares',
+        origin: 'Guia de operação',
+        summary: 'Tarefas que podem aproveitar as horas de geração.',
+        excerpt: 'Equipamentos com flexibilidade de horário podem operar durante a janela de maior geração solar. O registro do consumo por equipamento ajuda a estimar quanta energia continuará necessária à noite.',
+        queries: ['redução de demanda noturna em microrredes'],
+      },
+      {
+        title: 'Manutenção de baterias em clima tropical',
+        origin: 'Nota de campo',
+        summary: 'Temperatura e ventilação na área de armazenamento.',
+        excerpt: 'Registre a temperatura do compartimento ao longo do dia e compare a faixa observada com os limites indicados pelo fabricante. Inclua a ventilação e o acesso para manutenção na avaliação do local.',
+        queries: ['baterias para sistemas solares isolados'],
+      },
+    ];
+
+    const notesBySource = new Map();
+    const notes = document.querySelector('#notes');
+    const buttons = [];
+    let selected = 0;
+
+    function selectSource(index) {
+      selected = index;
+      const material = materials[index];
+      document.querySelector('#source-title').textContent = material.title;
+      document.querySelector('#source-origin').textContent = material.origin;
+      document.querySelector('#source-excerpt').textContent = material.excerpt;
+      document.querySelector('#source-queries').replaceChildren(...material.queries.map(query => {
+        const item = document.createElement('li');
+        item.textContent = query;
+        return item;
+      }));
+      notes.value = notesBySource.get(index) ?? '';
+      buttons.forEach((button, buttonIndex) => {
+        button.setAttribute('aria-pressed', String(buttonIndex === index));
+      });
+    }
+
+    materials.forEach((material, index) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const preview = document.createElement('p');
+      link.href = '#laboratorio/material-' + (index + 1);
+      link.textContent = material.title;
+      preview.className = 'meta';
+      preview.textContent = material.summary;
+      item.append(link, preview);
+      document.querySelector('#quick-list').append(item);
+
+      const button = document.createElement('button');
+      const origin = document.createElement('span');
+      button.type = 'button';
+      button.textContent = material.title;
+      origin.className = 'meta';
+      origin.textContent = material.origin;
+      button.append(origin);
+      button.addEventListener('click', () => selectSource(index));
+      buttons.push(button);
+      document.querySelector('#source-picker').append(button);
+    });
+
+    function showView(moveFocus = false) {
+      const [, materialNumber] = location.hash.match(/^#laboratorio\/material-([1-3])$/) ?? [];
+      const inLab = location.hash === '#laboratorio' || Boolean(materialNumber);
+      document.querySelector('#conversa').hidden = inLab;
+      document.querySelector('#laboratorio').hidden = !inLab;
+      document.querySelector('#nav-chat').toggleAttribute('aria-current', !inLab);
+      document.querySelector('#nav-lab').toggleAttribute('aria-current', inLab);
+      document.querySelector(inLab ? '#nav-lab' : '#nav-chat').setAttribute('aria-current', 'page');
+      if (inLab) selectSource(materialNumber ? Number(materialNumber) - 1 : 0);
+      if (moveFocus) document.querySelector(inLab ? '#lab-title' : '#chat-title').focus();
+    }
+
+    notes.addEventListener('input', () => notesBySource.set(selected, notes.value));
+    window.addEventListener('hashchange', () => showView(true));
+    showView();
+  </script>
+</body>
+</html>
