@@ -1,3 +1,4 @@
+import { YavinLogo } from './YavinLogo';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { authorizeIdealizador, hasIdealizadorAccess } from '../idealizadorAccess';
 import '../idealizador.css';
@@ -28,7 +29,7 @@ export function IdealizadorLoginPage() {
   return <main className="idealizador-login" aria-labelledby="idealizador-login-title">
     <a className="idealizador-skip" href="#idealizador-login-title">Ir para o acesso</a>
     <header className="idealizador-header">
-      <a href="#/" className="idealizador-brand" aria-label="Yavin, página inicial">yavin<span>.</span></a>
+      <YavinLogo />
       <a href="#/visita">Voltar à visita ↗</a>
     </header>
     <section className="idealizador-card">

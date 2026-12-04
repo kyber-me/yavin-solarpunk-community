@@ -1,3 +1,4 @@
+import { YavinLogo } from './YavinLogo';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { paintArrivalEffects } from '../arrivalEffects';
 import type { ArrivalSound } from '../arrivalSound';
@@ -103,7 +104,7 @@ export function Arrival({ sound }: { sound: ArrivalSound }) {
     <div className="arrival-atmosphere" aria-hidden="true" />
     <div className="arrival-grain" aria-hidden="true" />
     <header className="arrival-header">
-      <a className="arrival-brand" href="#/" aria-label="Yavin, início"><Sun /> <span>yavin<span className="arrival-brand-dot">.</span></span></a>
+      <YavinLogo />
       <nav className="arrival-navigation" aria-label="Menu superior"><a href="#/manifesto">Manifesto</a></nav>
       <SoundControl sound={sound} />
     </header>
@@ -119,8 +120,4 @@ export function Arrival({ sound }: { sound: ArrivalSound }) {
     {imageFailed && <p className="arrival-image-error" role="status">A paisagem não carregou. O acesso ao mapa continua disponível.</p>}
     <div className="arrival-transition" aria-hidden="true" />
   </main>;
-}
-
-function Sun() {
-  return <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="8" stroke="currentColor" strokeWidth="1.5" /><path d="M24 2v9m0 26v9M2 24h9m26 0h9M8.5 8.5l6.4 6.4m18.2 18.2 6.4 6.4M8.5 39.5l6.4-6.4m18.2-18.2 6.4-6.4" stroke="currentColor" strokeWidth="1.5" /></svg>;
 }

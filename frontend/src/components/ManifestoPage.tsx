@@ -1,3 +1,4 @@
+import { YavinLogo } from './YavinLogo';
 import { Fragment, type ReactNode } from 'react';
 import manifesto from '../../../backend/src/agents/base_knowledge/library/SOLARPUNK_MANIFESTO.md?raw';
 import type { ArrivalSound } from '../arrivalSound';
@@ -37,7 +38,7 @@ export function ManifestoPage({ sound }: { sound: ArrivalSound }) {
   return <div className="manifesto-shell">
     <a className="skip-link" href="#manifesto-title" onClick={event => { event.preventDefault(); document.getElementById('manifesto-title')?.focus(); }}>Ir para o manifesto</a>
     <header className="manifesto-header">
-      <a href="#/" className="arrival-brand" aria-label="Yavin, início"><span>yavin<span className="arrival-brand-dot">.</span></span></a>
+      <YavinLogo />
       <nav aria-label="Menu superior"><a href="#/">Início</a><a href="#/manifesto" aria-current="page">Manifesto</a></nav>
       <SoundControl sound={sound} />
     </header>

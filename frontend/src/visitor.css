@@ -1,7 +1,6 @@
 .visitor-shell { height: 100svh; display: flex; flex-direction: column; color: #254335; background: #e6e7d9; }
 .visitor-shell::after { content: ''; position: fixed; inset: 0; z-index: 10; pointer-events: none; background: #0b241d; animation: visitor-unveil 1.2s ease-out forwards; }
 .visitor-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 86px; padding: 16px 4%; background: #f6f2e5; border-bottom: 1px solid #25433533; }
-.visitor-brand { font-size: 34px; font-weight: 600; letter-spacing: -.075em; }.visitor-brand>span { color: #a56a35; }
 .visitor-header>p { font-size: 12px; color: #576852; }.visitor-header>a:last-child { font-size: 11px; min-height: 44px; display: flex; align-items: center; gap: 16px; }
 .visitor-header .arrival-sound { color: #254335; border-color: #25433566; background: transparent; margin-left: 0; }
 .visitor-header .sound-bars i { background: #6d7650; }

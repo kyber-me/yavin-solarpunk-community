@@ -1,0 +1,17 @@
+.yavin-logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 13px;
+  font-size: 37px;
+  font-weight: 600;
+  letter-spacing: -.075em;
+  line-height: 1;
+}
+
+.yavin-logo > svg { width: 1em; height: 1em; }
+.yavin-logo-dot { color: #f3c762; }
+
+@media (max-width: 500px) {
+  .yavin-logo { font-size: 30px; }
+}

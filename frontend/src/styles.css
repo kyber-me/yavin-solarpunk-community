@@ -40,9 +40,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .skip-link:focus { top: 12px; }
 .app-shell { display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-template-rows: 80px minmax(0,1fr); min-height: 100dvh; }
 .workspace-header { grid-column: 1/-1; display: flex; align-items: center; gap: 32px; padding: 0 34px; border-bottom: 1px solid var(--ink); background: var(--paper); }
-.wordmark { display: flex; align-items: center; gap: 10px; font-size: 30px; letter-spacing: -.08em; font-weight: 700; }
-.wordmark svg { width: 28px; height: 28px; margin-right: 4px; }
-.brand-period { margin-left: -8px; color: var(--copper); }
 .header-navigation { display: flex; height: 100%; gap: 30px; margin-left: auto; }
 .header-navigation a { display: flex; align-items: center; gap: 20px; font-size: 13px; border-bottom: 3px solid transparent; padding-top: 3px; }
 .header-navigation a[aria-current] { border-color: var(--ink); }
@@ -179,8 +176,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media(max-width:640px) {
   .app-shell { display: flex; flex-direction: column; min-height: 100dvh; }
   .workspace-header { height: 65px; min-height: 65px; padding: 0 18px; gap: 12px; }
-  .wordmark { font-size: 26px; gap: 7px; }
-  .wordmark svg { width: 22px; height: 22px; }
   .header-navigation { gap: 16px; }
   .header-navigation a { font-size: 11px; gap: 4px; }
   .workspace-rail { display: none; }

@@ -1,3 +1,4 @@
+import { YavinLogo } from './components/YavinLogo';
 import { StrictMode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ConversationPanel } from './features/chat/ConversationPanel';
@@ -70,7 +71,7 @@ function Workspace({ route }: { route: WorkspaceRoute | null }) {
       (inMap ? mapHeading.current : document.getElementById(headingId))?.focus();
     }}>Ir para o conteúdo</a>
     <header className="workspace-header">
-      <a className="wordmark" href="#/mapa" aria-label="Yavin, início"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="7" fill="currentColor" /><path d="M20 0v9m0 22v9M0 20h9m22 0h9M6 6l7 7m14 14 7 7M6 34l7-7M27 13l7-7" stroke="currentColor" strokeWidth="3" /></svg>YAVIN<span className="brand-period">.</span></a>
+      <YavinLogo />
       <nav className="header-navigation" aria-label="Navegação principal"><a href="#/mapa" aria-current={inMap ? 'page' : undefined}>Território</a><a href="#/laboratorio" aria-current={inLaboratory ? 'page' : undefined}>Laboratório <span aria-hidden="true">↗</span></a><a href="#/manifesto">Manifesto</a><a href="#/admin" aria-current={inHarness ? 'page' : undefined}>Harness</a></nav>
     </header>
     <nav className="workspace-rail" aria-label="Espaços de trabalho">

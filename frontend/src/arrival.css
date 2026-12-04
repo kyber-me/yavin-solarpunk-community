@@ -20,10 +20,6 @@
 .arrival-atmosphere { position: absolute; inset: 0; z-index: -3; pointer-events: none; background: linear-gradient(180deg,#102d2d66,transparent 22%,transparent 42%,#102d2638 65%,#102d2ce8),linear-gradient(90deg,#102d2e85,transparent 60%); }
 .arrival-grain { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: .055; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.9' d='M0 0h180v180H0z'/%3E%3C/svg%3E"); }
 .arrival-header { display: flex; align-items: center; gap: 28px; margin: 0 4%; padding: 25px 0 20px; border-bottom: 1px solid #fff7db40; }
-.arrival-brand { display: inline-flex; align-items: center; gap: 13px; }
-.arrival-brand>svg { width: 37px; height: 37px; }
-.arrival-brand>span { font-size: 37px; font-weight: 600; letter-spacing: -.075em; line-height: 1; }
-.arrival-brand-dot { color: #f3c762; }
 .arrival-sound { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; border: 1px solid #fff7db70; border-radius: 24px; background: #183c3655; color: var(--cream); padding: 0 17px; min-height: 44px; font-size: 11px; backdrop-filter: blur(12px); }
 .arrival-sound:hover { background: #fff7db20; }
 .arrival-scene :focus-visible { outline-color: #ffe3a0; outline-offset: 7px; }
@@ -58,7 +54,6 @@
   .arrival-invitation { left: 32%; }.arrival-enter { right: 7%; bottom: 5%; min-width: 112px; min-height: 46px; padding: 10px 15px; gap: 22px; font-size: 12px; }
   .arrival-scene { min-height: max(780px,100svh); }
   .arrival-header { margin-inline: 6%; padding-top: 20px; }
-  .arrival-brand>span { font-size: 30px; }.arrival-brand>svg { width: 30px; height: 30px; }
   .arrival-sound { padding-inline: 12px; font-size: 10px; gap: 8px; }
   .arrival-intro { margin: 40px 7% 0; }
   .arrival-intro h1 { font-size: clamp(66px,17vw,82px); }

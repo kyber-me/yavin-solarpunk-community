@@ -1,3 +1,4 @@
+import { YavinLogo } from './YavinLogo';
 import { useRef } from 'react';
 import { MapView } from '../features/map/MapView';
 import { SoundControl } from './SoundControl';
@@ -10,7 +11,7 @@ export function VisitorMap({ sound }: { sound: ArrivalSound }) {
   const chatButton = useRef<HTMLButtonElement>(null);
   return <div className="visitor-shell map-expanded">
     <header className="visitor-header">
-      <a href="#/" className="visitor-brand" aria-label="Yavin, voltar à entrada">yavin<span>.</span></a>
+      <YavinLogo />
       <p>Todo futuro tem um começo.</p>
       <SoundControl sound={sound} />
       <nav className="visitor-links" aria-label="Menu superior"><a href="#/manifesto">Manifesto</a><a href="#/acesso">Área do Idealizador <span aria-hidden="true">↗</span></a><a href="#/">Mirante <span aria-hidden="true">↗</span></a></nav>
